@@ -339,6 +339,38 @@ main#dv>section:not(.hero){padding:0}
  .rv.show{translate:none;transition:opacity .7s ease,translate .7s ease!important}
 }
 </style>
+<style id="lite">
+/* Lite mode keeps every chart, card and reveal; it only removes what is costly on weak GPUs:
+   looping effects, blur/glow filters, scroll-linked fades, fixed overlay layers */
+html.lite{scroll-behavior:auto!important}
+html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;text-shadow:none!important;mix-blend-mode:normal!important;will-change:auto!important}
+html.lite section,html.lite .rv.show{animation:none!important}
+html.lite .sim,html.lite .bt,html.lite .tick div,html.lite .tick u,html.lite .gauge::before,html.lite .k::after,html.lite .card::before,html.lite h1 span,html.lite #tr-spot::after,html.lite .tr-mark i,html.lite #tr-pop #tr-arr{animation:none!important}
+html.lite::after,html.lite #bg,html.lite #fx,html.lite #blade{display:none!important}
+html.lite2 *,html.lite2 *::before,html.lite2 *::after{animation:none!important;transition:none!important;box-shadow:none!important}
+#litebtn{position:fixed;left:12px;bottom:44px;z-index:90;font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:7px 11px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--cy);cursor:pointer;opacity:.85}
+#litebtn:hover{opacity:1}
+</style>
+<script>
+(function(){var d=document.documentElement,q=location.search,v=null;
+try{v=localStorage.getItem("lite")}catch(e){}
+var m=q.match(/[?&]lite=([012])/);if(m)v=m[1];
+var ff=/firefox\//i.test(navigator.userAgent),low=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+var lv=v==null?((ff||low)?1:0):+v,on=lv>0;
+function label(){var b=document.getElementById("litebtn");if(b)b.textContent=["Effects: FULL","Effects: LITE","Effects: MINIMAL"][lv]}
+function sweep(){try{document.getAnimations().forEach(function(a){var t=a.effect&&a.effect.getComputedTiming&&a.effect.getComputedTiming();if(t&&t.iterations===Infinity)a.cancel()})}catch(e){}
+document.querySelectorAll("svg").forEach(function(s){try{s.pauseAnimations()}catch(e){}})}
+function set(x,save){lv=x;on=x>0;d.classList.toggle("lite",on);d.classList.toggle("lite2",x==2);if(save)try{localStorage.setItem("lite",x)}catch(e){}
+if(on)sweep();else document.querySelectorAll("svg").forEach(function(s){try{s.unpauseAnimations()}catch(e){}});label()}
+d.classList.toggle("lite",on);d.classList.toggle("lite2",lv==2);
+addEventListener("DOMContentLoaded",function(){var b=document.createElement("button");b.id="litebtn";b.type="button";
+b.title="Switch heavy effects off for smoother scrolling";b.onclick=function(){set((lv+1)%3,true)};document.body.appendChild(b);label();
+if(on)setTimeout(sweep,300);
+/* auto-detect a slow device: if the first 2.5 s run below ~30 fps, switch Lite on */
+if(v==null&&!on){var n=0,t0=0,last=0,worst=0;(function f(t){if(!t0)t0=t;if(last)worst+=(t-last>45?1:0);last=t;n++;
+if(t-t0<2500)requestAnimationFrame(f);else if(n/((t-t0)/1000)<30||worst>n*.4)set(1,false)})(performance.now())}});
+})();
+</script>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><linearGradient id="gcy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cy)"/><stop offset="1" style="stop-color:var(--cy);stop-opacity:.45"/></linearGradient><linearGradient id="gam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--am)"/><stop offset="1" style="stop-color:var(--am);stop-opacity:.45"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rd)"/><stop offset="1" style="stop-color:var(--rd);stop-opacity:.45"/></linearGradient><linearGradient id="ggn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gn)"/><stop offset="1" style="stop-color:var(--gn);stop-opacity:.45"/></linearGradient></defs></svg><div id="boot"><div class="bt">DASHBOARD</div><pre id="bl"></pre><div class="bb"><i id="bf"></i></div><button id="sk">Skip intro</button></div><div class="sig">Designed by Saleh Hossam</div><div id="prog"></div><div id="tip"></div>
@@ -576,8 +608,7 @@ x.globalAlpha=1;for(let n=0;n<4;n++){const u=(t*(.05+n*.012)+n*.27+r*.13)%1,k=(n
 for(let q=0;q<18;q++){const v=u-q*.004;x.fillStyle=`rgba(${col},${.8*(1-q/18)**2})`;x.beginPath();x.arc(v*w,Y(v,k),2.6*(1-q/22),0,7);x.fill()}}})}
 let fl=0;function f(n){if(!paused&&!still){t+=Math.min(n-last,50)/1000;if(0)draw()}last=n;requestAnimationFrame(f)}
 rs();addEventListener("resize",rs);
-const mb=document.createElement("button");mb.className="chip";mb.textContent="Pause motion";$("#th").after(mb);
-mb.onclick=()=>{paused=!paused;root.classList.toggle("still",paused);document.querySelectorAll("svg").forEach(s=>paused?s.pauseAnimations():s.unpauseAnimations());mb.textContent=paused?"Play motion":"Pause motion"}})();
+})();
 
 (function(){function deco(el){el.querySelectorAll(".bar,.hb").forEach(r=>r.style.animationDelay=r.style.transitionDelay);
 const s=el.querySelector("svg");if(!s||!/^c[13]$/.test(el.id)||$("#so").value==="w")return;
