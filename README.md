@@ -1,8 +1,10 @@
-# Call center service level analysis (simulated data)
+# Contact center performance analysis (simulated data)
 
-I analyzed a **simulated** call center dataset to find where and when the 80/20 service level is missed, what goes with higher abandonment, and what drives handle time. The data imitates raw call-level exports from a system like Cisco UCCX. It is not real, and it contains no real company or customer information.
+**Live dashboard:** https://saleh-hossam.github.io/contact-center-performance-analysis/
 
-I treated the two raw files as if they were a real export: I audited them, cleaned them, built an interval KPI table, checked it against a clean answer key, and then analyzed it. I did not look at how the data was generated.
+I analyzed a **simulated** contact center dataset to find where and when the 80/20 service level is missed, what goes with higher abandonment, and what drives handle time. The data imitates raw call-level exports from a system like Cisco UCCX. It is not real, and it contains no real company, customer or agent information.
+
+I am a junior analyst, and this is a practice project. I treated the two raw files as if they were a real export: I audited them, cleaned them, built an interval KPI table, checked it against a clean answer key, and then analyzed it. I did not look at how the data was generated.
 
 ## Questions
 
@@ -18,7 +20,7 @@ I treated the two raw files as if they were a real export: I audited them, clean
 | `agent_connection_detail.csv` | one handled call | 365,837 |
 
 - 3 queues (billing, tech support, sales), 175 days (5 Jan to 28 Jun 2026), 30-minute intervals from 08:00 to 22:00.
-- Both files are messy on purpose. I used a clean version of the call file (`call_detail_clean.csv`) only to check my work, never to analyze.
+- Both files are messy on purpose. I used a clean version of the call file (`call_detail_clean.csv`) only to check my work, never to analyze. That file is not in this repo.
 - Column meanings are in [docs/data_dictionary.md](docs/data_dictionary.md).
 
 ## Headline numbers
@@ -48,31 +50,31 @@ Service level = answered within 20 s / calls offered. Abandoned calls count as m
 2. 42.7% of the 14,677 queue-slots with calls miss 80/20, and 50.2% of those misses are below 50%. The overall average hides how bad the worst slots are. Slots with severe misses and mild misses both average about 32 calls offered, so volume does not explain the severe ones.
 3. Abandonment is lowest in the middle of the day (5.7% at 11:00 and 14:00). It is 7.2% at 08:00 and rises after 16:00 to 10.1% at 21:00. It is also higher at the weekend (Sunday 7.5%, Monday 5.9%). There is no clear queue effect.
 4. Tech support has the longest AHT: 532.6 s against 308.9 s for billing, about 72% longer. Talk time is about 82% of that gap. Hold time is about 10 s in every queue.
-5. Billing has the most calls, but tech support needs the most agent time: 43.9% of total handle time from 33.6% of handled calls.
+5. Billing has the most calls, but tech support uses the most agent time: 43.9% of total handle time from 33.6% of handled calls.
 
 **Theories (not tested)**
 
-1. Staffing is thinner in quiet hours (opening, evening, weekend), which would explain the higher abandonment and longer waits. I have no staffing data.
-2. Tech support calls are longer because they are more complex. I have no call-type data.
-3. Overall capacity is too low for the workload. I have no staffing data to compare it with.
+1. Staffing may be thinner in quiet hours (opening, evening, weekend), which could explain the higher abandonment and longer waits. I have no staffing data.
+2. Tech support calls may be longer because they are more complex. I have no call-type data.
+3. Overall capacity may be too low for the workload. I have no staffing data to compare it with.
 
 **Observations I could not explain**
 
 - Billing on 5 Jan at 08:30: 3 of 40 calls answered within 20 s (7.5%), 8 abandoned, ASA about 196 s. Billing at 08:30 pooled over all days is 71.9%, so this was a single bad slot.
 - 1,096 handled calls have no agent ID. They are spread evenly over the six months, so they are not new agents appearing at some date.
 
-## What I would do next
+## What I would want to do next
 
-These are recommendations, not findings.
+These are ideas, not findings.
 
-1. Get staffing by interval and compare it with workload. This tests theories 1 and 3.
-2. Review the worst slots first, not the daily average.
-3. Size teams by workload (calls times handle time), not by call count. Tech support would be under-staffed if sized by calls.
-4. Check repeat contacts before setting an AHT target for tech support. Shorter calls could hurt resolution.
+1. Get staffing by interval and compare it with workload. This is the only way to test theories 1 and 3.
+2. Look at the worst slots first, not only the daily average.
+3. Check whether sizing teams by workload (calls times handle time) gives a different picture than sizing by call count, since tech support has a bigger share of handle time than of calls.
+4. Check repeat contacts before thinking about an AHT target for tech support, because shorter calls could hurt resolution.
 
 ## Limits
 
-- The data is simulated. These results describe this dataset, not real call centers.
+- The data is simulated. These results describe this dataset, not real contact centers.
 - ASA is a lower bound. 1,451 calls (0.37% of offered) have a queue time of exactly 900 s, which looks like a system cap. ASA is 24.16 s with them and 23.72 s without.
 - I checked interval placement against the answer key on one slot only (billing, 5 Jan 08:30), not on all 14,700.
 - AHT uses 363,220 of 363,962 handled calls (99.8%). 730 handled calls have no agent row and 12 have a glitch talk time that I set to missing.
@@ -80,6 +82,25 @@ These are recommendations, not findings.
 - No staffing data, so no occupancy and no staffing conclusions.
 - I did not do a per-agent analysis.
 - Hourly and half-hour numbers are different grains. For example, abandonment is 10.1% at the hour 21:00 and up to 10.6% in single half-hour slots. Both are correct.
+
+## The dashboard
+
+The dashboard is a single file, `index.html`. It opens in any browser with no install, and the chart tables are embedded in it. It shows:
+
+- Service level by hour, and the gap to the 80% target.
+- Queue-slots that meet or miss 80/20.
+- Service level and abandonment by queue and by hour, and by day of the week.
+- Handle time by queue, and share of calls versus share of handle time.
+- My findings, theories and limits, kept apart.
+- Filters for the hour window and the queue, a Data tables tab with CSV export, and a light and dark mode.
+
+It has no date filter, because the small tables behind the charts have no date column.
+
+## How I built this
+
+I wrote most of the Python in the four notebooks myself: loading and auditing the data, cleaning it, building the KPI table and the analysis. An AI assistant helped with the harder parts, with formatting the notebooks, and with improving the visuals.
+
+I do not write HTML, CSS or JavaScript. The dashboard code was written by an AI assistant. I decided what it should show, gave the instructions, tested it, and went through several versions until I was happy with this one. I checked the numbers on it against my notebooks.
 
 ## How the project is organized
 
@@ -91,24 +112,32 @@ These are recommendations, not findings.
 | `04_charts.ipynb` | 6 | Five charts and small tables for the dashboard | `charts/` |
 
 ```
-call-center-analysis/
+contact-center-performance-analysis/
   README.md
   requirements.txt
+  index.html                      the dashboard
   01_cleaning.ipynb
   02_kpi_table.ipynb
   03_analysis.ipynb
   04_charts.ipynb
+  call_detail.csv                 raw, simulated
+  agent_connection_detail.csv     raw, simulated
   docs/
     data_dictionary.md
     assumptions_and_decisions.md
-  charts/            created by 04_charts.ipynb
+  charts/                         5 small tables used by the dashboard
 ```
+
+The cleaned files (`calls_clean.csv`, `agents_clean.csv`), `kpi_intervals.csv` and the chart HTML files are not in the repo. The notebooks create them when you run them.
 
 ## How to run
 
-1. Install the packages in `requirements.txt`.
-2. Put the raw files in the same folder as the notebooks: `call_detail.csv` and `agent_connection_detail.csv`. To rerun the answer key check in `02_kpi_table.ipynb` you also need `call_detail_clean.csv`.
-3. Run the notebooks in order, 01 to 04, each with Restart and Run All.
+1. Download or clone this repo.
+2. Install the packages: `pip install -r requirements.txt`.
+3. The two raw files are already next to the notebooks.
+4. Run the notebooks in order, 01 to 04, each with Restart and Run All.
+
+The answer key check in `02_kpi_table.ipynb` needs `call_detail_clean.csv`, which I kept out of the repo. That one check cannot be rerun from here.
 
 Numbers to check after each notebook:
 
