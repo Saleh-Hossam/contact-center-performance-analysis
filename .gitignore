@@ -1,0 +1,8 @@
+.ipynb_checkpoints/
+__pycache__/
+calls_clean.csv
+agents_clean.csv
+kpi_intervals.csv
+call_detail_clean.csv
+agent_connection_detail_clean.csv
+charts/*.html

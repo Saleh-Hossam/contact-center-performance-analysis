@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Saleh Hossam"><meta name="description" content="An interactive analysis of a simulated call center: service level, abandonment and handle time. Designed and analysed by Saleh Hossam. Simulated data only."><meta property="og:title" content="Contact Center Performance Dashboard: simulated data, analysed"><meta property="og:description" content="Service level, abandonment and handle time, with the notebooks behind them. Simulated data."><meta name="theme-color" content="#04070f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304070f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%234de1ff' stroke-width='3'/%3E%3C/svg%3E"><title>Contact Center Performance Dashboard (Simulated Data)</title>
+<style>
+:root{--bg:#04070f;--pn:rgba(9,19,35,.72);--ln:#16324a;--cy:#4de1ff;--am:#ffb347;--rd:#ff5d73;--gn:#5dffb0;--tx:#d6e6f5;--mu:#7e97ad;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:radial-gradient(ellipse at 50% -10%,#0b2038 0,var(--bg) 60%) fixed;color:var(--tx);font:16px/1.6 var(--sans)}
+#bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(77,225,255,.035) 0 1px,transparent 1px 3px);z-index:50}
+#prog{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--cy),var(--am));z-index:60;box-shadow:0 0 10px var(--cy)}
+header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:18px;padding:12px 24px;background:rgba(4,7,15,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+header b{color:var(--cy)}
+.sim{border:1px solid var(--am);color:var(--am);padding:2px 8px;border-radius:3px;animation:bl 2.4s infinite}
+@keyframes bl{50%{opacity:.45}}
+nav{margin-left:auto;display:flex;gap:16px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--mu);text-decoration:none}nav a:hover{color:var(--cy)}
+main{max-width:1060px;margin:0 auto;padding:0 20px 60px}
+section{padding:70px 0 10px;opacity:0;transform:translateY(24px);transition:.8s}
+section.in{opacity:1;transform:none}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding-top:90px}
+.tag{font:12px var(--mono);letter-spacing:.2em;color:var(--cy);text-transform:uppercase}
+h1{font-size:clamp(34px,5.4vw,60px);line-height:1.05;margin:10px 0 16px;font-weight:700;letter-spacing:-.02em}
+h1 span{color:var(--cy);text-shadow:0 0 24px rgba(77,225,255,.5)}
+h2{font-size:26px;margin:4px 0 6px}
+p.lead{color:var(--mu);max-width:520px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.k{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 12px}
+.k small{display:block;font:10px var(--mono);color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
+.k b{font:600 20px var(--mono);color:var(--tx)}
+.k.w b{color:var(--am)}.k.b b{color:var(--rd)}
+.gauge{position:relative;display:grid;place-items:center}
+.gauge .c{position:absolute;text-align:center}
+.gauge .c b{display:block;font:700 46px var(--mono);color:var(--cy);text-shadow:0 0 20px rgba(77,225,255,.6)}
+.gauge .c small{font:11px var(--mono);color:var(--mu);letter-spacing:.14em}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:20px;margin-top:16px;box-shadow:0 0 40px rgba(77,225,255,.04) inset;position:relative}
+.card::before{content:"";position:absolute;left:-1px;top:14px;width:3px;height:34px;background:var(--cy);box-shadow:0 0 12px var(--cy)}
+.cap{color:var(--mu);font-size:14px;margin-top:8px}
+.cap em{font-style:normal;color:var(--gn);font:11px var(--mono);letter-spacing:.1em;margin-right:6px}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--mu);font:10px var(--mono)}
+.gl{stroke:#16324a;stroke-width:1}
+.bar,.hb{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .3s,filter .2s;transform-box:fill-box}
+.bar{transform:scaleY(0);transform-origin:bottom}.hb{transform:scaleX(0);transform-origin:left}
+.in .bar,.in .hb{transform:none}
+.bar:hover,.hb:hover{filter:brightness(1.5) drop-shadow(0 0 6px currentColor)}
+.dim{opacity:.18}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{background:none;border:1px solid var(--ln);color:var(--mu);font:12px var(--mono);letter-spacing:.08em;padding:6px 14px;border-radius:20px;cursor:pointer;text-transform:uppercase}
+.chip:hover{border-color:var(--cy);color:var(--cy)}
+.chip.on{background:rgba(77,225,255,.12);border-color:var(--cy);color:var(--cy);box-shadow:0 0 14px rgba(77,225,255,.25)}
+.ro{display:flex;gap:26px;flex-wrap:wrap;font:13px var(--mono);color:var(--mu)}
+.ro b{color:var(--tx);font-size:18px}
+.lg{display:flex;gap:16px;font:11px var(--mono);color:var(--mu);margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .card{margin-top:16px}
+.f li,.t li,.l li{margin:8px 0 8px 18px;font-size:15px}
+.f h3{color:var(--gn)}.t h3{color:var(--am)}.l h3{color:var(--rd)}
+h3{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.t{border-style:dashed;border-color:#5a4520}.t::before{background:var(--am);box-shadow:0 0 12px var(--am)}
+.l::before{background:var(--rd);box-shadow:0 0 12px var(--rd)}
+footer{border-top:1px solid var(--ln);padding:26px 20px;text-align:center;font:12px var(--mono);color:var(--mu)}
+#tip{position:fixed;pointer-events:none;z-index:70;background:#06101e;border:1px solid var(--cy);color:var(--tx);font:12px/1.5 var(--mono);padding:8px 10px;border-radius:6px;opacity:0;transition:opacity .12s;box-shadow:0 0 18px rgba(77,225,255,.3);max-width:260px}
+@media(max-width:800px){.hero,.two{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}section{opacity:1;transform:none}.bar,.hb{transform:none}}
+[hidden]{display:none!important}
+select{background:#06101e;color:var(--tx);border:1px solid var(--ln);font:12px var(--mono);padding:5px 8px;border-radius:6px}
+.hl{font:11px var(--mono);color:var(--mu);letter-spacing:.1em;text-transform:uppercase;align-self:center}
+.vt{display:flex;gap:6px;margin-left:16px}.vt .chip{padding:4px 12px;font-size:11px}
+.sig{position:fixed;left:16px;bottom:10px;z-index:45;font:10px var(--mono);letter-spacing:.16em;color:var(--mu);opacity:.7;text-transform:uppercase;pointer-events:none}
+.by{font:12px var(--mono);color:var(--cy);letter-spacing:.14em;margin-top:14px;text-transform:uppercase}
+.tw{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font:12px var(--mono)}
+th,td{padding:6px 12px;border-bottom:1px solid var(--ln);text-align:right}th{color:var(--cy);font-weight:600}th:first-child,td:first-child{text-align:left}
+tr:hover td{background:rgba(77,225,255,.06)}
+.ro{justify-content:space-between;align-items:center}
+body:not(.live) .hero{opacity:0;transform:scale(.95)}.hero{transition:opacity 1.6s,transform 1.6s}
+#boot{position:fixed;inset:0;z-index:100;background:#02050a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:13px/1.9 var(--mono);color:var(--cy);transition:opacity 1s,transform 1.2s}
+#boot.off{opacity:0;transform:scale(1.15);pointer-events:none}
+.bt{font:700 clamp(30px,6vw,64px) var(--mono);letter-spacing:.3em;text-shadow:0 0 30px var(--cy);animation:bl 2s infinite}
+#bl{min-height:150px;width:min(440px,88vw);color:var(--tx)}
+.bb{width:min(440px,88vw);height:3px;background:#10263b}.bb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--am));box-shadow:0 0 12px var(--cy);transition:width .4s}
+#sk{background:none;border:0;color:var(--mu);font:11px var(--mono);letter-spacing:.14em;cursor:pointer;text-transform:uppercase}#sk:hover{color:var(--cy)}
+.vl{opacity:0;transition:opacity .7s}.in .vl{opacity:1}
+.card{transition:transform .25s,border-color .25s}.card:hover{transform:translateY(-2px);border-color:#2a5b80}
+.gauge::before{content:"";position:absolute;width:112%;aspect-ratio:1;border-radius:50%;border:1px dashed rgba(77,225,255,.25);animation:spin 50s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--cy),#7df0ff);color:#04202b;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:11px 18px;border-radius:6px;box-shadow:0 0 22px rgba(77,225,255,.35);margin:0 10px 10px 0}
+.btn.ghost{background:none;color:var(--cy);border:1px solid var(--cy);box-shadow:none}.btn:hover{filter:brightness(1.15)}
+.cta{margin-top:20px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:14px 0}
+.pipe div{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:10px;font-size:13px}.pipe b{display:block;font:11px var(--mono);color:var(--cy);letter-spacing:.12em}
+footer a,.by a{color:var(--cy)}
+.chip:focus-visible,select:focus-visible,a:focus-visible,#sk:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(max-width:800px){header{gap:8px;padding:10px 12px}.vt{margin-left:auto}}
+
+:root{--bg:#0b111b;--pn:#111927;--ln:#233146;--trk:#1b283b;--cy:#38bdf8;--am:#fbbf24;--rd:#fb7185;--gn:#34d399;--tx:#e6edf7;--mu:#93a4bc;--on:#06101e;--sans:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--mono:"Cascadia Code","JetBrains Mono",Consolas,Menlo,monospace}
+:root[data-theme=light]{--bg:#f6f8fb;--pn:#fff;--ln:#d8e1ec;--trk:#e2e8f0;--cy:#0284c7;--am:#b45309;--rd:#e11d48;--gn:#047857;--tx:#0f172a;--mu:#475569;--on:#fff}
+body{background:var(--bg);font-size:15px}body::after,[data-theme=light] #bg{display:none}
+header{background:var(--pn);flex-wrap:wrap}header,.tag,h3,.chip,.btn,.k small,.hl,.ro,.cap,.cap em,.lg,.by,footer,.pipe b,table,select,.gauge .c small{font-family:var(--sans);letter-spacing:0;text-transform:none}
+.tag{display:none}.hero .tag{display:block;font-size:14px}h1 span,.gauge .c b{text-shadow:none}.k small,.hl{font-size:12px}.cap em{font-weight:700;font-size:13px}
+#tip{background:var(--pn);font-family:var(--sans)}select{background:var(--pn)}.gl{stroke:var(--ln)}#gg circle[stroke="#10263b"]{stroke:var(--trk)}#gg circle[stroke="#16324a"]{stroke:var(--ln)}
+.card:hover{transform:none;border-color:var(--ln)}.t{border-color:var(--am)}.sm{display:grid;grid-template-columns:240px 1fr;align-items:center;gap:30px}
+html,body{overflow-x:clip}.two>*,.sm>*,.hero>*{min-width:0}
+@media(max-width:800px){.sm{grid-template-columns:1fr}#c2{max-width:220px;margin:auto}.sig{display:none}.vt{flex-wrap:wrap}.gauge::before{width:100%}}
+
+:root{--sh:0 18px 50px rgba(0,0,0,.35);--sky1:#0b1b33;--sky2:#060a14}
+:root[data-theme=light]{--bg:#eef4fc;--pn:#fff;--ln:#d5e1f0;--trk:#dfe8f5;--cy:#0369a1;--am:#b45309;--rd:#be123c;--gn:#047857;--mu:#46566e;--sh:0 14px 36px rgba(30,70,130,.13);--sky1:#d6eaff;--sky2:#f7f9fd}
+html{background:var(--sky2);scroll-padding-top:calc(var(--hh,60px) + 10px)}
+body,[data-theme=light] body{background:radial-gradient(120% 80% at 50% 0,var(--sky1),var(--sky2) 70%) fixed}
+#bg,[data-theme=light] #bg{display:block}
+header{background:color-mix(in srgb,var(--pn) 78%,transparent);backdrop-filter:blur(14px);padding-top:calc(10px + env(safe-area-inset-top,0px))}
+main{max-width:1180px;padding-inline:clamp(12px,3vw,28px)}
+section{transform:translateY(40px) scale(.985);filter:blur(6px);transition:1s cubic-bezier(.2,.8,.2,1)}section.in{filter:none}
+.hero{min-height:100svh;padding-top:calc(var(--hh,60px) + 24px)}
+h1{font-size:clamp(36px,7vw,82px);letter-spacing:-.035em}h2{font-size:clamp(22px,3vw,32px)}
+h1 span{background:linear-gradient(100deg,var(--cy),var(--gn),var(--am),var(--cy));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.card,.k{background:linear-gradient(160deg,color-mix(in srgb,var(--pn) 94%,var(--cy)),color-mix(in srgb,var(--pn) 88%,transparent));box-shadow:var(--sh);border-radius:16px}
+.card{overflow:hidden}.card::before{display:none}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(360px at var(--x,-500px) var(--y,-500px),color-mix(in srgb,var(--cy) 13%,transparent),transparent 70%)}
+.card:hover,.k:hover{border-color:color-mix(in srgb,var(--cy) 55%,var(--ln))}
+.k{transition:.3s}.k:hover{transform:translateY(-4px)}.k b{font-size:clamp(17px,2vw,23px)}
+.cap{font-size:15px;line-height:1.7;max-width:75ch}
+.gauge svg{max-width:400px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--cy) 35%,transparent))}
+.gauge::after{content:"";position:absolute;width:min(78%,310px);aspect-ratio:1;border-radius:50%;pointer-events:none;background:conic-gradient(transparent 70%,color-mix(in srgb,var(--cy) 30%,transparent));animation:spin 5s linear infinite}
+rect[fill="var(--cy)"]{fill:url(#gcy)}rect[fill="var(--am)"]{fill:url(#gam)}rect[fill="var(--rd)"]{fill:url(#grd)}rect[fill="var(--gn)"]{fill:url(#ggn)}
+rect.bar,rect.hb{rx:6px}
+.in .bar{animation:gy 1s cubic-bezier(.2,1.4,.4,1) backwards}.in .hb,.in #c10 rect{animation:gx 1.2s cubic-bezier(.2,.9,.2,1) backwards;transform-box:fill-box;transform-origin:left}
+@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}
+.trend{fill:none;stroke:var(--tx);stroke-width:2;opacity:.75;stroke-dasharray:1;animation:draw 2.2s .5s ease both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pulse{fill:var(--am);filter:drop-shadow(0 0 6px var(--am))}
+#c2 circle{transition:stroke-width .3s}#c2 circle:hover{stroke-width:30}.in #c2{animation:turn 1.4s cubic-bezier(.2,.8,.2,1)}@keyframes turn{from{transform:rotate(-200deg) scale(.6);opacity:0}}
+#c9 circle{transition:r .2s;animation:pop .7s backwards;transform-box:fill-box;transform-origin:center}#c9 circle:hover{r:11}@keyframes pop{from{transform:scale(0)}}
+#c8 text{font-size:clamp(9px,2.6vw,11px)}
+@media(max-width:800px){nav{display:flex;order:9;width:100%;margin:0;scrollbar-width:none}.hero{text-align:left;min-height:auto}.ro{gap:14px}.card{padding:14px}}
+@media(max-width:420px){.kpis{gap:7px}.k{padding:8px}svg text{font-size:9px}}
+@media(prefers-reduced-motion:reduce){section{filter:none;transform:none}}
+.still *,.still *::before,.still *::after{animation-play-state:paused!important}
+@media print{#bg,header,#boot{display:none}section{opacity:1!important;filter:none;transform:none}}
+body::after,[data-theme=light] body::after{display:block;content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--cy) 4%,transparent) 0 1px,transparent 1px 3px)}
+.tg{visibility:hidden}.cur{border-right:2px solid var(--cy)}
+body::after,[data-theme=light] body::after{display:none}
+h1 span{background:none;color:var(--cy);animation:none;text-shadow:0 0 28px color-mix(in srgb,var(--cy) 55%,transparent)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wipe{animation:wp 1.6s cubic-bezier(.4,0,.2,1) both}@keyframes wp{from{clip-path:inset(-20px 100% -20px -20px)}to{clip-path:inset(-20px)}}
+.trend,#c9 circle,#c2 circle{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cy) 60%,transparent))}
+.k{position:relative;overflow:hidden}.k::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,var(--cy),transparent);background-size:200% 100%;animation:shine 3s linear infinite}
+#dock{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:8px}#dock button{background:var(--pn)}
+
+#blade{position:fixed;inset:-20% -10%;z-index:-1;pointer-events:none;overflow:hidden}
+#blade::before,#blade::after{content:"";position:absolute;top:-30%;left:58%;width:16vmax;height:160%;transform-origin:50% 0;mix-blend-mode:screen;filter:blur(18px);
+background:linear-gradient(90deg,transparent,rgba(94,255,176,.55) 48%,rgba(190,255,230,.9) 50%,rgba(94,255,176,.55) 52%,transparent);opacity:.2;animation:blade 14s ease-in-out infinite alternate}
+#blade::after{left:62%;width:5vmax;opacity:.28;animation-duration:10s;animation-delay:-4s}
+@keyframes blade{from{transform:rotate(24deg) translateX(-8vw)}to{transform:rotate(34deg) translateX(6vw)}}
+:root[data-theme=light] #blade{opacity:.5;mix-blend-mode:multiply}
+.card,.k{backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid color-mix(in srgb,var(--cy) 22%,transparent);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 40px color-mix(in srgb,var(--gn) 5%,transparent)}
+.card::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gn),transparent);opacity:.7;animation:scan 7s linear infinite}
+.card:nth-of-type(2n)::before{animation-delay:-3s}@keyframes scan{0%{top:0}100%{top:100%}}
+
+.tick{overflow:hidden;white-space:nowrap;border-top:1px solid var(--ln);margin:8px calc(-1 * clamp(12px,3vw,28px)) 0;font:600 11px/26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tick div{display:inline-block;animation:mq 38s linear infinite}.tick:hover div{animation-play-state:paused}
+.tick span{margin:0 18px;color:var(--mu)}.tick b{color:var(--gn);margin-left:6px;font-variant-numeric:tabular-nums}.tick i{color:var(--rd);font-style:normal;margin-left:6px}
+.tick u{text-decoration:none;color:var(--gn);margin-right:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.2}}@keyframes mq{to{transform:translateX(-50%)}}
+.still .tick div,.still #blade::before,.still #blade::after,.still .card::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.tick div,#blade::before,#blade::after,.card::before{animation:none}}
+
+html{scroll-behavior:smooth}
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(120% 80% at 50% 0,var(--sky1),var(--sky2) 70%)}
+body,[data-theme=light] body{background:none}
+header{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--pn) 94%,transparent);transition:transform .4s cubic-bezier(.2,.8,.2,1);will-change:transform}
+header.gone{transform:translateY(-105%)}header:focus-within{transform:none}
+section{filter:none!important;transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.card,.k{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(160deg,color-mix(in srgb,var(--pn) 96%,var(--cy)),color-mix(in srgb,var(--pn) 92%,transparent))}
+.card::before{display:none;animation:none}.k::after{animation:none;opacity:.6}
+.trend,#c9 circle,#c2 circle{filter:none}
+#blade::before,#blade::after{filter:none;mix-blend-mode:normal;will-change:transform}
+.hold{opacity:0}
+.calc{position:absolute;z-index:3;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--cy);transition:opacity .35s}
+.calc i{display:block;width:min(220px,60vw);height:3px;border-radius:3px;background:var(--trk);overflow:hidden}
+.calc i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--gn));box-shadow:0 0 12px var(--cy)}
+
+#bg,#fx,#blade{display:none!important}
+html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:56px 56px;opacity:.16;-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0,#000,transparent);mask-image:radial-gradient(ellipse 90% 70% at 50% 0,#000,transparent)}
+#rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;gap:2px}
+#rail button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 4px;font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+#rail button span{opacity:0;transform:translateX(6px);transition:.25s;white-space:nowrap;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
+#rail button::after{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--mu);transition:.25s}
+#rail button:hover span,#rail button:focus-visible span{opacity:1;transform:none}
+#rail button.on::after{background:var(--cy);border-color:var(--cy);box-shadow:0 0 10px var(--cy);transform:scale(1.25)}
+@media(max-width:900px){#rail{display:none}}
+
+/* scroll-linked fade */
+@supports (animation-timeline:view()){
+section,section.in{opacity:1;transform:none;filter:none!important;transition:none!important;animation:fin linear both,fout linear forwards;animation-timeline:view(),view();animation-range:entry 0% entry 55%,exit 45% exit 100%}
+@keyframes fin{from{opacity:0;transform:translateY(60px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-40px) scale(.98)}}}
+@media(prefers-reduced-motion:reduce){section,section.in{animation:none!important;opacity:1;transform:none}}
+/* chart polish */
+.gl{stroke:var(--ln);stroke-dasharray:2 7;opacity:.7}
+svg text{fill:var(--mu);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px}
+.vl{fill:var(--tx);font-weight:700}
+.bar,.hb{transition:opacity .25s,filter .25s;transition-delay:0ms!important;stroke:rgba(255,255,255,.28);stroke-width:1}
+svg:has(.bar:hover) .bar:not(:hover),svg:has(.hb:hover) .hb:not(:hover){opacity:.35}
+.bar:hover,.hb:hover{filter:brightness(1.3) saturate(1.2)}
+.area{fill:url(#gcy);opacity:.16;stroke:none;animation:fadearea 1.6s .6s both}@keyframes fadearea{from{opacity:0}}
+.trend{stroke-width:2.5;stroke-linecap:round;stroke:var(--gn)}
+
+#tip{display:none!important}
+#boot{display:none!important}
+h1{font-size:clamp(32px,5.6vw,68px)}
+#pop{position:fixed;z-index:90;pointer-events:none;opacity:0;max-width:260px;padding:10px 14px;border-radius:12px;font:13px/1.55 var(--sans);color:var(--tx);background:var(--pn);border:1px solid var(--cy);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 22px color-mix(in srgb,var(--cy) 30%,transparent);transform:translate(-50%,calc(-100% - 8px)) scale(.9);transition:opacity .15s,transform .22s cubic-bezier(.2,1.4,.4,1)}
+#pop.on{opacity:1;transform:translate(-50%,calc(-100% - 14px))}#pop.flip{transform:translate(-50%,10px) scale(.9)}#pop.flip.on{transform:translate(-50%,16px)}
+#pop::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--pn);border:solid var(--cy);border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}#pop.flip::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+svg [data-tip],svg rect.bar,svg rect.hb{cursor:pointer}
+.sel{filter:brightness(1.4) drop-shadow(0 0 8px var(--cy))!important}
+/* donut */
+.in #c2,#c2.wipe{animation:none}
+#c2 .arc{fill:none;stroke-linecap:round;cursor:pointer;transition:stroke-width .25s}#c2 .arc:hover{stroke-width:28}
+#c2 .trk{fill:none;stroke:var(--trk)}#c2 .tk line{stroke:var(--mu);opacity:.5}
+#c2 .big{font:700 34px var(--mono);fill:var(--tx)}#c2 .sm{font:600 10px var(--mono);letter-spacing:.16em;fill:var(--mu)}
+#c2{max-width:300px;margin:auto;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--cy) 22%,transparent))}
+.area,.trend,.pulse{pointer-events:none}
+main svg text{pointer-events:none}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}.facts div{padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--pn);font-size:12px;color:var(--mu)}.facts b{display:block;font:700 22px var(--mono);color:var(--cy)}
+.dqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.dqg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.sub{margin:28px 0 0}
+.lg{list-style:none;padding:0;margin:8px 0 0;font-size:13px}.lg li{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed var(--ln)}.lg i{width:10px;height:10px;border-radius:50%}.lg span{flex:1;color:var(--mu)}.lg b{font-family:var(--mono)}
+.pill{display:inline-block;margin:6px 0;padding:3px 10px;border-radius:99px;font:600 11px var(--mono);border:1px solid var(--ln);color:var(--am)}
+.pipe small{display:block;margin-top:4px;font-size:11px;font-weight:400;color:var(--mu)}
+
+.lead a{color:var(--cy);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--cy) 45%,transparent);transition:.2s}.lead a:hover{color:var(--gn);border-color:var(--gn)}
+.facts div{position:relative;overflow:hidden;padding:16px 14px}.facts div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--cy),var(--gn))}.facts b{font-size:26px}
+.sub{font-size:clamp(18px,2.2vw,24px);margin:34px 0 8px;color:var(--tx)}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.fh code{font:12px var(--mono);color:var(--mu)}
+.tg2{font:700 11px var(--mono);letter-spacing:.14em;padding:4px 10px;border-radius:99px;color:var(--bg);background:linear-gradient(90deg,var(--cy),var(--gn))}
+.flow{display:flex;align-items:center;gap:clamp(8px,2vw,18px);flex-wrap:wrap}.flow small{display:block;font:600 10px var(--mono);letter-spacing:.14em;color:var(--mu)}.flow b{font:700 clamp(20px,3vw,30px) var(--mono);color:var(--tx)}.flow b.gr{color:var(--gn)}.ar{font-size:22px;color:var(--mu)}
+.kp{margin-left:auto;text-align:right}.kp b{color:var(--cy)}
+.kbar{display:flex;height:12px;margin:14px 0 4px;border-radius:99px;overflow:hidden;background:var(--trk);cursor:pointer}.kbar i{background:linear-gradient(90deg,var(--cy),var(--gn));transform-origin:left}.kbar u{flex:1;background:var(--rd)}
+.in .kbar i{animation:gx 1.4s cubic-bezier(.2,.9,.2,1) backwards}
+.fl h4{margin:18px 0 6px;font:600 12px var(--mono);letter-spacing:.06em;color:var(--mu);text-transform:uppercase}
+.dl{list-style:none;padding:0;margin:10px 0 0;font-size:13px}.dl li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--ln)}.dl i{width:10px;height:10px;border-radius:50%;flex:none}.dl span{flex:1;color:var(--mu)}.dl b{font-family:var(--mono)}.dl em{font:normal 12px var(--mono);color:var(--mu);width:48px;text-align:right}
+.key{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:0 0 14px;font-size:12px;color:var(--mu)}.key span{width:10px;height:10px;border-radius:50%}.d1{background:var(--rd)}.d2{background:var(--cy)}.d3{background:var(--am)}
+.jc{margin-top:0;border-left:3px solid var(--cy);transition:transform .25s,border-color .25s}.jc:hover{transform:translateY(-4px)}.jc.drop{border-left-color:var(--rd)}.jc.keep{border-left-color:var(--cy)}.jc.null{border-left-color:var(--am)}
+.jc .pill{margin:0;color:var(--cy)}.jc.drop .pill{color:var(--rd)}.jc.null .pill{color:var(--am)}
+.jn{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px}.jn b{font:700 34px var(--mono);color:var(--tx)}.jn small{color:var(--mu);font-size:13px}.jc h3{margin:0 0 6px;font-size:17px}
+.dayg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.dayg h3{font-size:14px;margin:0 0 6px}
+</style>
+<style id="fly">
+/* ===== v16: fly-in / pop / fade / live typing ===== */
+main section,main section.in{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+.rv{opacity:0;translate:0 90px;scale:.9;rotate:var(--r,0deg);filter:blur(5px);
+ transition:opacity .5s ease,translate .55s ease,scale .55s ease,rotate .55s ease,filter .5s ease,transform .25s,border-color .25s}
+.rv.up{translate:0 -60px;scale:.95}
+.rv:not(.show){pointer-events:none}
+.rv.show{opacity:1;translate:none;scale:none;rotate:none;filter:none;
+ transition:opacity .75s ease,translate 1s cubic-bezier(.2,1.3,.35,1),scale 1s cubic-bezier(.2,1.3,.35,1),rotate .9s cubic-bezier(.2,1.3,.35,1),filter .7s ease,transform .25s,border-color .25s}
+/* charts replay their own animations every time their card pops in */
+.rv:not(.show) :is(svg *,.kbar i){animation:none!important}
+.rv:not(.show) svg text{opacity:0}
+.rv.show svg text:not(.vl){transition:opacity .8s ease .55s}
+/* scroll-linked fade-out as an element leaves through the top */
+@supports (animation-timeline:view()){
+ .rv.show{animation:rvout linear forwards;animation-timeline:view();animation-range:exit 0% exit 75%}
+ @keyframes rvout{to{opacity:0;translate:0 -46px;scale:.97}}}
+/* live typing */
+tw-x,tw-a,tw-b{display:inline}
+tw-b{visibility:hidden}
+tw-a.cur{border-right:2px solid var(--cy);margin-right:-2px;animation:twb .7s steps(1) infinite}
+@keyframes twb{50%{border-color:transparent}}
+@media(min-width:801px){.hero{height:100svh;min-height:0!important}}
+@media(min-width:801px) and (max-height:780px){.hero{padding-top:calc(var(--hh,60px) + 2px)}h1{font-size:clamp(30px,4.4vw,52px);margin:6px 0 10px}.hero .kpis{margin-top:14px}.hero .cta{margin-top:12px}.hero .by{margin-top:8px}}
+.still .rv{transition-duration:0s!important}
+@media print{.rv{opacity:1!important;translate:none!important;scale:none!important;rotate:none!important;filter:none!important;animation:none!important}}
+/* ===== v18 fixes ===== */
+/* card titles were hidden by the global ".tag{display:none}" rule, which is why the red chart had no name */
+.card>.tag{display:block;font:600 14px/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--cy);margin:0 0 8px}
+/* native scrolling only: no snapping, no scroll hijacking */
+html{scroll-snap-type:none!important;overscroll-behavior-y:none}
+/* ===== guided tour ===== */
+#tr-veil{position:fixed;inset:0;z-index:200;display:none;background:rgba(4,9,20,.74);transition:background .35s;touch-action:none}
+#tr-veil.has{background:transparent}
+.touring #tr-veil{display:block}
+.touring #dock,.touring #rail{display:none!important}
+.touring header{transform:translateY(-105%)!important}
+#tr-spot{position:fixed;border-radius:16px;opacity:0;pointer-events:none;box-shadow:0 0 0 100vmax rgba(4,9,20,.74),0 0 34px color-mix(in srgb,var(--cy) 55%,transparent);outline:2px solid var(--cy);transition:opacity .35s}
+#tr-spot.on{opacity:1}
+#tr-spot::after{content:"";position:absolute;inset:-7px;border-radius:21px;border:2px solid var(--cy);opacity:0;animation:trp 1.9s ease-out infinite}
+@keyframes trp{0%{opacity:.85;transform:scale(.995)}100%{opacity:0;transform:scale(1.035)}}
+#tr-pop{position:fixed;z-index:210;width:min(390px,calc(100vw - 24px));padding:15px 18px 14px;border-radius:16px;background:var(--pn);color:var(--tx);border:1px solid var(--cy);box-shadow:0 22px 54px rgba(0,0,0,.5),0 0 30px color-mix(in srgb,var(--cy) 26%,transparent);font:14px/1.6 var(--sans);opacity:0;pointer-events:none;transform:translateY(12px) scale(.95);transition:opacity .3s,transform .4s cubic-bezier(.2,1.3,.4,1)}
+#tr-pop.on{opacity:1;pointer-events:auto;transform:none}
+#tr-pop .th{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#tr-pop .st{font:700 11px var(--mono);letter-spacing:.14em;color:var(--cy)}
+#tr-pop .x{all:unset;cursor:pointer;color:var(--mu);font-size:20px;line-height:1;padding:0 4px}#tr-pop .x:hover{color:var(--tx)}
+#tr-pop h4{margin:0 0 6px;font:700 17px/1.3 var(--sans)}
+#tr-pop p{margin:0;color:var(--mu);font-size:14px;line-height:1.65}
+#tr-pop .bar{height:3px;border-radius:3px;background:var(--trk);margin:12px 0;overflow:hidden}
+#tr-pop .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--gn))}
+#tr-pop .ft{display:flex;align-items:center;gap:8px}#tr-pop .ft .sp{flex:1}
+#tr-pop .chip{cursor:pointer}
+#tr-pop .chip[disabled]{opacity:.35;cursor:default}
+#tr-arr{position:absolute;width:28px;height:28px;pointer-events:none;display:none}
+#tr-arr svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 8px var(--cy))}
+#tr-pop.up #tr-arr{display:block;top:-30px;animation:trbu .9s ease-in-out infinite}
+#tr-pop.down #tr-arr{display:block;bottom:-30px;animation:trbd .9s ease-in-out infinite}
+#tr-pop.down #tr-arr svg{transform:rotate(180deg)}
+@keyframes trbu{50%{transform:translateY(-7px)}}@keyframes trbd{50%{transform:translateY(7px)}}
+.tr-mark{position:fixed;z-index:205;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .4s .25s}
+.tr-mark.on{opacity:1}
+.tr-mark i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--am);animation:trm 1.5s ease-out infinite}
+.tr-mark b{position:absolute;left:0;bottom:16px;transform:translateX(-50%);white-space:nowrap;font:700 11px var(--sans);background:var(--am);color:#1a1200;padding:3px 9px;border-radius:99px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+@keyframes trm{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--am) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media(max-width:700px){#tr-pop{left:12px!important;right:12px;width:auto}}
+@media(prefers-reduced-motion:reduce){#tr-spot::after,.tr-mark i,#tr-pop.up #tr-arr,#tr-pop.down #tr-arr{animation:none}}
+</style>
+
+<style id="v19">
+/* ===== v19: one screen per chart group, fitted to the window ===== */
+html{scroll-padding-top:0!important;scroll-snap-type:y proximity!important}
+html.touring{scroll-snap-type:none!important}
+main#dv>section:not(.hero){padding:0}
+.hero{scroll-snap-align:start}
+.scr{min-height:100svh;display:flex;justify-content:center;align-items:center;padding:calc(var(--hh,60px) + 14px) 0 32px;scroll-snap-align:start}
+.scr.fx{height:100svh;min-height:0}
+.fb{width:100%;flex:none;min-width:0;transform-origin:center center}
+.fb>h2:first-child,.fb>.sub:first-child{margin-top:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-top:16px}
+.pair>.card,.pair>.stk,.stk .card{margin-top:0;min-width:0}
+.stk{display:grid;gap:16px;align-content:start}
+.scr svg{max-height:calc(var(--av,600px)*.55)}
+.fb .chips{margin:10px 0}
+@media(max-width:800px){html{scroll-snap-type:none!important}.pair{grid-template-columns:1fr}.scr{min-height:0;padding:calc(var(--hh,60px) + 10px) 0 18px}}
+/* reduced-motion visitors still get a gentle fade and rise */
+@media(prefers-reduced-motion:reduce){
+ .rv{translate:0 26px;scale:1;rotate:0deg;filter:none;transition:opacity .6s ease,translate .6s ease!important}
+ .rv.show{translate:none;transition:opacity .7s ease,translate .7s ease!important}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><linearGradient id="gcy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cy)"/><stop offset="1" style="stop-color:var(--cy);stop-opacity:.45"/></linearGradient><linearGradient id="gam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--am)"/><stop offset="1" style="stop-color:var(--am);stop-opacity:.45"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rd)"/><stop offset="1" style="stop-color:var(--rd);stop-opacity:.45"/></linearGradient><linearGradient id="ggn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gn)"/><stop offset="1" style="stop-color:var(--gn);stop-opacity:.45"/></linearGradient></defs></svg><div id="boot"><div class="bt">DASHBOARD</div><pre id="bl"></pre><div class="bb"><i id="bf"></i></div><button id="sk">Skip intro</button></div><div class="sig">Designed by Saleh Hossam</div><div id="prog"></div><div id="tip"></div>
+<header><b>Performance Dashboard</b><span class="sim">Simulated data</span>
+<nav><a href="#dq">Data</a><a href="#sl">Service level</a><a href="#sm">Slots</a><a href="#qs">Queues</a><a href="#ab">Abandonment</a><a href="#aht">Handle time</a><a href="#sh">Workload</a><a href="#rd">Findings</a><a href="#bh">Notebooks</a></nav><div class="vt"><button class="chip on" data-v="d">Dashboard</button><button class="chip" data-v="t">Data tables</button><button class="chip" id="th"></button></div></header>
+<main id="dv">
+<section class="hero in">
+<div>
+<div class="tag">Overall status: below target</div>
+<h1>Contact center <span>performance dashboard</span></h1>
+<p class="lead">A self-directed practice project: I am working through a simulated call center the way a BI analyst reads one on a normal working day. The data imitates raw Cisco UCCX exports, so no real company, customer or agent is in here. The short version: about 69 in every 100 calls meet the service target, and the goal is 80.</p><p class="by">Designed and analysed by Saleh Hossam</p><div class="cta"><a class="btn" href="#sl">Explore the data</a><a class="btn ghost" href="#bh">See the notebooks</a></div>
+<div class="kpis">
+<div class="k"><small>Offered</small><b>388,529</b></div>
+<div class="k"><small>Handled</small><b>363,962</b></div>
+<div class="k b"><small>Abandoned</small><b>24,567 (6.3%)</b></div>
+<div class="k w"><small>ASA (lower bound)</small><b>24.16 s</b></div>
+</div>
+</div>
+<div class="gauge"><svg id="gg" viewBox="0 0 240 240"></svg>
+<div class="c"><b>68.89%</b><small>SERVICE LEVEL<br>TARGET 80%</small></div></div>
+</section>
+
+<section id="dq"><div class="scr"><div class="fb"><div class="tag">Before any chart</div><h2>The data, and how I cleaned it</h2>
+<p class="lead">Three questions drove the project: <a href="#sl">where and when is 80/20 missed</a>, <a href="#ab">what goes with higher abandonment</a>, and <a href="#aht">what drives handle time</a>. I treated the two files like a real export: audited them, cleaned them, then analysed.</p>
+<div class="facts"><div><b>2</b>raw files</div><div><b>3</b>queues</div><div><b>175</b>days, 5 Jan to 28 Jun 2026</div><div><b>30 min</b>intervals, 08:00 to 22:00</div><div><b>14,700</b>interval rows built</div></div>
+<div class="dqg"><div class="card fl"><div class="fh"><span class="tg2">CALLS</span><code>call_detail.csv</code></div>
+<div class="flow"><div><small>RAW ROWS</small><b>391,679</b></div><span class="ar">→</span><div><small>CLEAN ROWS</small><b class="gr">388,529</b></div><div class="kp"><b>99.20%</b><small>kept</small></div></div>
+<div class="kbar" data-tip="<b>99.20% of rows kept</b><br>3,150 of 391,679 removed"><i style="width:99.20%"></i><u></u></div>
+<h4>Where the 3,150 removed rows went</h4><svg viewBox="0 0 400 30" role="img"><rect class="hb" x="0.0" y="3" width="146.6" height="24" rx="6" fill="var(--cy)" data-tip="<b>Exact duplicates</b><br>1,172 rows removed (37.2% of the removed)<br>Every repeat was a perfect copy, so safe to drop"/><rect class="hb" x="149.6" y="3" width="5.0" height="24" rx="6" fill="var(--am)" data-tip="<b>Reversed timestamps</b><br>25 rows removed (0.8% of the removed)<br>If the end time is wrong, the start time cannot be trusted"/><rect class="hb" x="157.6" y="3" width="244.3" height="24" rx="6" fill="var(--rd)" data-tip="<b>Blank queue time</b><br>1,953 rows removed (62.0% of the removed)<br>A missing wait time would distort service level"/></svg><ul class="dl"><li><i style="background:var(--cy)"></i><span>Exact duplicates</span><b>1,172</b><em>37.2%</em></li><li><i style="background:var(--am)"></i><span>Reversed timestamps</span><b>25</b><em>0.8%</em></li><li><i style="background:var(--rd)"></i><span>Blank queue time</span><b>1,953</b><em>62.0%</em></li></ul><p class="cap">Click a segment for the reason.</p></div><div class="card fl"><div class="fh"><span class="tg2">AGENTS</span><code>agent_connection_detail.csv</code></div>
+<div class="flow"><div><small>RAW ROWS</small><b>365,837</b></div><span class="ar">→</span><div><small>CLEAN ROWS</small><b class="gr">363,232</b></div><div class="kp"><b>99.29%</b><small>kept</small></div></div>
+<div class="kbar" data-tip="<b>99.29% of rows kept</b><br>2,605 of 365,837 removed"><i style="width:99.29%"></i><u></u></div>
+<h4>Where the 2,605 removed rows went</h4><svg viewBox="0 0 400 30" role="img"><rect class="hb" x="0.0" y="3" width="111.3" height="24" rx="6" fill="var(--cy)" data-tip="<b>Exact duplicates</b><br>730 rows removed (28.0% of the removed)<br>One agent row per handled call, so repeats are copies"/><rect class="hb" x="114.3" y="3" width="285.7" height="24" rx="6" fill="var(--am)" data-tip="<b>Orphan agent rows</b><br>1,875 rows removed (72.0% of the removed)<br>All belong to calls I had already removed, so no queue to attach them to"/></svg><ul class="dl"><li><i style="background:var(--cy)"></i><span>Exact duplicates</span><b>730</b><em>28.0%</em></li><li><i style="background:var(--am)"></i><span>Orphan agent rows</span><b>1,875</b><em>72.0%</em></li></ul><p class="cap">Click a segment for the reason.</p></div></div>
+</div></div><div class="scr"><div class="fb"><h3 class="sub">Six judgment calls, and why</h3><div class="key"><span class="d1"></span>Dropped<span class="d2"></span>Kept<span class="d3"></span>Set to missing</div><div class="dqg3"><div class="card jc drop"><span class="pill">Dropped</span><div class="jn"><b>1,953</b><small>calls</small></div><h3>Blank queue time</h3><p class="cap">A blank does not mean “no wait”: fast answers are recorded as numbers, and about 100 blanks were abandoned calls. Filling with 0 would flatter service level. The blanks looked random across queues, so I dropped them (0.5%).</p></div><div class="card jc keep"><span class="pill">Kept</span><div class="jn"><b>1,451</b><small>calls</small></div><h3>The 900 s wait</h3><p class="cap">Looks like a system cap, but every one is a missed call for service level. Dropping them would flatter the result. ASA is 24.16 s with them and 23.72 s without, so I call it a lower bound.</p></div><div class="card jc keep"><span class="pill">Kept</span><div class="jn"><b>1,096</b><small>handled calls</small></div><h3>Blank agent ID</h3><p class="cap">Service level, ASA and AHT don’t need the agent ID, so I marked them Unknown instead of deleting real calls. They are spread evenly over six months, so they are not new agents.</p></div><div class="card jc null"><span class="pill">Set to missing</span><div class="jn"><b>12</b><small>values</small></div><h3>The 86,400 s talk time</h3><p class="cap">Exactly one day in seconds, not a real call. The calls stay for service level and ASA; only the bad talk time is left out of AHT.</p></div><div class="card jc drop"><span class="pill">Dropped</span><div class="jn"><b>25</b><small>calls</small></div><h3>Reversed timestamps</h3><p class="cap">The start time decides the 30-minute interval, and if the end is wrong the start cannot be trusted. The cost is 0.006% of the data.</p></div><div class="card jc drop"><span class="pill">Dropped</span><div class="jn"><b>1,875</b><small>agent rows</small></div><h3>Orphan agent rows</h3><p class="cap">I tested my guess: every one of them belongs to a call I had already removed. They cannot be tied to a queue, so no KPI can use them.</p></div></div></div></div></section>
+<section id="sl"><div class="scr"><div class="fb"><h2>Service level by hour</h2>
+<div class="chips" id="hw"><span class="hl">Hour window</span><select id="ha"></select><span class="hl">to</span><select id="hb"></select><button class="chip" data-w="8,21">Full day</button><button class="chip" data-w="8,11">Morning</button><button class="chip" data-w="12,16">Midday</button><button class="chip" data-w="17,21">Evening</button><span class="hl">Order</span><select id="so"><option value="h">By hour</option><option value="w">Worst first</option></select></div><div class="ro" id="ws"></div><div class="cap">Filters change the hourly charts. Headline numbers and written findings cover the full day.</div>
+<div class="pair"><div class="card"><div class="tag">Service level by hour, against the 80% target</div><div id="c1"></div>
+<p class="cap">There’s no single bad hour to blame. Service level moves only between 66.8% and 70.8% and never touches 80%, so callers get much the same experience morning or evening.</p></div>
+<div class="card"><div class="tag">Gap to the 80% target, in percentage points</div><div id="c6"></div><p class="cap">Even the best hour, 20:00, is 9.2 points short. The hardest is 10:00, at 13.2 points.</p></div></div></div></div></section>
+
+<section id="sm"><div class="scr"><div class="fb"><h2>Queue-slots that meet or miss 80/20</h2>
+<div class="card sm"><svg id="c2" viewBox="0 0 200 200"></svg>
+<div><div class="ro"><span>Slots<br><b>14,677</b></span><span>Miss 80/20<br><b>42.7%</b></span><span>Misses below 50%<br><b>50.2%</b></span></div>
+<p class="cap">More than four in ten queue-slots miss 80/20. What worries me more: half of those misses fall below 50% service level, so they aren’t near misses.</p></div></div></div></div></section>
+
+<section id="qs"><div class="scr"><div class="fb"><div class="tag">Charts 06 and 07</div><h2>Service level by queue, and what happened to offered calls</h2>
+<div class="two"><div class="card"><div id="c7"></div><p class="cap">Sales does a little better (70.0%), but billing (68.5%) and tech support (68.6%) are right behind. This isn’t one team’s problem.</p></div>
+<div class="card"><div id="c8"></div><p class="cap">24,567 callers hung up before reaching anyone. That’s 6.3% of the 388,529 calls offered.</p></div></div></div></div></section>
+<section id="ab"><div class="scr"><div class="fb"><h2>Abandonment rate by hour</h2>
+<div class="pair"><div class="card"><div id="c3"></div>
+<p class="cap">Callers are most patient around 11:00 and 14:00 (5.7% abandon). After that evening creeps up, and by 21:00 it reaches 10.1%, about 1.8 times the 11:00 rate.</p></div>
+<div class="card"><h3>Do hang-ups drop when service gets better?</h3><div id="c9"></div><p class="cap">Each dot is one hour of the day. Further right means more calls answered in time, and higher up means more callers hanging up. Blue dots are daytime, red dots are 18:00 onwards. The red ones sit higher, so evenings lose more callers, even at 20:00 when service is at its best. The reason isn’t proven yet.</p></div></div></div></div></section>
+
+<section id="dw"><div class="scr"><div class="fb"><div class="tag">Day of the week</div><h2>Busy days and quiet days</h2>
+<p class="lead">Monday brings 72,458 calls and Sunday 31,157, more than twice as many. Service level barely notices: it stays between 67.7% and 69.9% every day. Abandonment moves the other way, and the quiet days are the worst, at 7.5% on Sunday against 5.9% on Monday.</p>
+<div class="card"><div class="dayg"><div><h3>Calls offered</h3><svg viewBox="0 0 360 196" role="img"><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><rect class="bar" x="15.1" y="39.6" width="32.4" height="130.4" rx="5" fill="var(--cy)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>72,458 calls offered"/><text class="vl" x="31.3" y="33.6" text-anchor="middle">72.5k</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="57.7" width="32.4" height="112.3" rx="5" fill="var(--cy)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>62,406 calls offered"/><text class="vl" x="81.9" y="51.7" text-anchor="middle">62.4k</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="57.7" width="32.4" height="112.3" rx="5" fill="var(--cy)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>62,369 calls offered"/><text class="vl" x="132.4" y="51.7" text-anchor="middle">62.4k</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="57.4" width="32.4" height="112.6" rx="5" fill="var(--cy)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>62,542 calls offered"/><text class="vl" x="183.0" y="51.4" text-anchor="middle">62.5k</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="62.5" width="32.4" height="107.5" rx="5" fill="var(--cy)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>59,732 calls offered"/><text class="vl" x="233.6" y="56.5" text-anchor="middle">59.7k</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="101.8" width="32.4" height="68.2" rx="5" fill="var(--cy)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>37,865 calls offered"/><text class="vl" x="284.1" y="95.8" text-anchor="middle">37.9k</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="113.9" width="32.4" height="56.1" rx="5" fill="var(--cy)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>31,157 calls offered"/><text class="vl" x="334.7" y="107.9" text-anchor="middle">31.2k</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div><div><h3>Service level (20 s)</h3><svg viewBox="0 0 360 196" role="img"><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><line x1="6" x2="360" y1="54.8" y2="54.8" stroke="var(--am)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="360" y="49.8" text-anchor="end" style="fill:var(--am)">target 80%</text><rect class="bar" x="15.1" y="72.6" width="32.4" height="97.4" rx="5" fill="var(--gn)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>Service level: 67.67%<br>Target: 80%"/><text class="vl" x="31.3" y="66.6" text-anchor="middle">67.7%</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="70.1" width="32.4" height="99.9" rx="5" fill="var(--gn)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>Service level: 69.36%<br>Target: 80%"/><text class="vl" x="81.9" y="64.1" text-anchor="middle">69.4%</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="70.1" width="32.4" height="99.9" rx="5" fill="var(--gn)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>Service level: 69.35%<br>Target: 80%"/><text class="vl" x="132.4" y="64.1" text-anchor="middle">69.4%</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="71.3" width="32.4" height="98.7" rx="5" fill="var(--gn)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>Service level: 68.57%<br>Target: 80%"/><text class="vl" x="183.0" y="65.3" text-anchor="middle">68.6%</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="70.7" width="32.4" height="99.3" rx="5" fill="var(--gn)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>Service level: 68.98%<br>Target: 80%"/><text class="vl" x="233.6" y="64.7" text-anchor="middle">69.0%</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="70.3" width="32.4" height="99.7" rx="5" fill="var(--gn)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>Service level: 69.23%<br>Target: 80%"/><text class="vl" x="284.1" y="64.3" text-anchor="middle">69.2%</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="69.3" width="32.4" height="100.7" rx="5" fill="var(--gn)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>Service level: 69.90%<br>Target: 80%"/><text class="vl" x="334.7" y="63.3" text-anchor="middle">69.9%</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div><div><h3>Abandonment rate</h3><svg viewBox="0 0 360 196" role="img"><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><rect class="bar" x="15.1" y="84.8" width="32.4" height="85.2" rx="5" fill="var(--rd)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>Abandonment: 5.92%"/><text class="vl" x="31.3" y="78.8" text-anchor="middle">5.9%</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="84.1" width="32.4" height="85.9" rx="5" fill="var(--rd)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>Abandonment: 5.96%"/><text class="vl" x="81.9" y="78.1" text-anchor="middle">6.0%</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="78.9" width="32.4" height="91.1" rx="5" fill="var(--rd)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>Abandonment: 6.33%"/><text class="vl" x="132.4" y="72.9" text-anchor="middle">6.3%</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="79.2" width="32.4" height="90.8" rx="5" fill="var(--rd)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>Abandonment: 6.31%"/><text class="vl" x="183.0" y="73.2" text-anchor="middle">6.3%</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="80.6" width="32.4" height="89.4" rx="5" fill="var(--rd)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>Abandonment: 6.21%"/><text class="vl" x="233.6" y="74.6" text-anchor="middle">6.2%</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="70.6" width="32.4" height="99.4" rx="5" fill="var(--rd)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>Abandonment: 6.91%"/><text class="vl" x="284.1" y="64.6" text-anchor="middle">6.9%</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="61.6" width="32.4" height="108.4" rx="5" fill="var(--rd)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>Abandonment: 7.53%"/><text class="vl" x="334.7" y="55.6" text-anchor="middle">7.5%</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div></div>
+<p class="cap">That fits the thin-staffing theory, where quiet days may have fewer agents, but it is only a theory. I have no staffing data, and I did not test whether these small gaps between days are real.</p></div></div></div></section>
+<section id="aht"><div class="scr"><div class="fb"><h2>Handle time by queue</h2>
+<div class="chips" id="chips"></div>
+<div class="card"><div class="ro" id="ro"></div><div id="c4"></div>
+<div class="lg"><span><i style="background:var(--cy)"></i>Talk</span><span><i style="background:var(--am)"></i>Hold</span><span><i style="background:var(--gn)"></i>After-call work</span></div>
+<p class="cap">Tech support calls take the longest: 532.6 s on average, 72% longer than billing’s 308.9 s. Hold time is about 10 s everywhere, so hold isn’t what sets them apart.</p></div></div></div></section>
+
+<section id="sh"><div class="scr"><div class="fb"><h2>Share of calls versus share of handle time</h2>
+<div class="pair"><div class="card"><div id="c5"></div>
+<div class="lg"><span><i style="background:var(--cy)"></i>Share of handled calls</span><span><i style="background:var(--rd)"></i>Share of total handle time</span></div>
+<p class="cap">Tech support handles 33.6% of calls but uses 43.9% of handle time. Billing is the reverse, with 44.2% of calls and 33.4% of the time.</p></div>
+<div class="card"><div class="chips"><span class="hl">Show</span><select id="wm"><option value="h">Handle hours</option><option value="c">Handled calls</option></select></div><div id="c10"></div><p class="cap">Estimated from each queue’s share of handled calls and its AHT.</p></div></div></div></div></section>
+
+<section id="rd"><div class="scr"><div class="fb"><div class="tag">Read this carefully</div><h2>What is known, what is not</h2>
+<div class="pair"><div class="card f"><h3>Findings: the data shows it</h3><ul>
+<li>Service level is 68.89% against an 80% target, and no hour reaches 80%.</li>
+<li>By queue: billing 68.5%, sales 70.0%, tech support 68.6%.</li>
+<li>42.7% of queue-slots miss 80/20.</li>
+<li>Abandonment is worst late in the day: 10.1% at 21:00.</li>
+<li>Tech support carries a larger share of handle time than of calls (43.9% of handle time from 33.6% of calls).</li>
+<li>Half of the missed slots are below 50% service level, and volume does not explain them: severe and mild misses both average about 32 calls offered.</li>
+<li>Abandonment is higher at the weekend: Sunday is 7.5%, against 5.9% on Monday.</li>
+<li>Talk time is about 82% of the tech-support handle-time gap. Hold time is about 10 s in every queue.</li></ul></div>
+<div class="stk"><div class="card"><h3>Observations I could not explain</h3><ul><li>Billing on 5 Jan at 08:30: 3 of 40 calls answered within 20 s (7.5%), 8 abandoned. Pooled over all days, billing at 08:30 is 71.9%, so this was one bad slot.</li><li>1,096 handled calls have no agent ID. They are spread evenly over the six months, so this is not new agents appearing at some date.</li></ul></div>
+<div class="card t"><h3>Theories: untested, not findings</h3><ul>
+<li>Evening staffing may be too thin.</li>
+<li>Tech support calls may be more complex.</li>
+<li>Overall capacity may be too low.</li></ul>
+<p class="cap">Testing these needs scheduled-agent data per interval, which this dataset does not have.</p></div>
+</div></div></div></div><div class="scr"><div class="fb"><h2>Limits, and what I would do next</h2><div class="pair"><div class="card l"><h3>Limits</h3><ul>
+<li>ASA of 24.16 s is a lower bound because waits are capped at 900 s.</li>
+<li>There is no staffing data.</li>
+<li>No significance tests were run.</li>
+<li>Interval placement was checked on one slot only.</li>
+<li>All rates are built by summing numerators and denominators, not by averaging percentages.</li></ul></div>
+<div class="card"><h3 style="color:var(--cy)">What I would do next: proposals, not findings</h3><ul style="margin-top:8px">
+<li>Get scheduled-agent counts per interval and compare 18:00 to 21:00 staffing with abandonment. That is the real test of the thin-evening theory.</li>
+<li>Split tech support by call reason, if the export has one, to see whether a few problem types drive the long calls.</li>
+<li>Add confidence intervals or a simple significance test before claiming that hours or queues truly differ.</li>
+<li>Add a date column to the exports so service level can be tracked by day and by week.</li></ul></div>
+</div></div></div></section>
+<section id="bh"><div class="scr"><div class="fb"><div class="tag">Behind the analysis</div><h2>How this was built</h2>
+<p class="lead">Every number above comes from a notebook I wrote and cross-checked against control totals. The code, the README and the data dictionary are public so you can follow each step and re-run it.</p>
+<div class="pipe"><div><b>01</b>Clean<small>calls_clean, agents_clean</small></div><div><b>02</b>Interval KPI table<small>14,700 rows, checked against control totals</small></div><div><b>03</b>Analyse<small>where, when, why</small></div><div><b>04</b>Charts<small>10 chart files</small></div></div>
+<p class="cap">After each notebook I check one number: 388,529 clean calls, 14,700 interval rows at 68.89% service level, and 10 files in the charts folder.</p>
+<div class="cta"><a class="btn" href="https://github.com/Saleh-Hossam" target="_blank" rel="noopener">Open the notebooks on GitHub</a><a class="btn ghost" href="https://saleh-hossam.github.io" target="_blank" rel="noopener">More projects</a></div>
+<p class="cap">Built with Python, pandas and NumPy. Designed and analysed by Saleh Hossam.</p></div></div></section>
+</main>
+<main id="tv" hidden><section class="in" style="padding-top:90px"><div class="tag">Source tables</div><h2>Data tables</h2><p class="lead">These are the seven small tables behind the charts. Each one shows a sample, and the full table is one click away. Rates are fractions (0.70 means 70%), shown to 4 decimals. Exports keep the full precision.</p><div class="chips"><button class="chip" id="xa">Export all</button></div><div id="tb"></div></section></main>
+<footer>Simulated dataset. Not a real company, customer or agent. Designed and analysed by Saleh Hossam. <a href="https://github.com/Saleh-Hossam" target="_blank" rel="noopener">GitHub</a>. Built with pandas and plain HTML.</footer>
+
+<script>
+const D={
+sl:[[8,0.6814810745481514],[9,0.6972608985375092],[10,0.6681733859378675],[11,0.7026658972879399],[12,0.6818087004890259],[13,0.6883398462120257],[14,0.6890475673327541],[15,0.6918343875790685],[16,0.6769211090147421],[17,0.6938303543430543],[18,0.7019489944018246],[19,0.6956521739130435],[20,0.708498553209731],[21,0.6924539338988008]],
+sm:[["Meets 80/20",0.5728691149417456],["Misses 80/20",0.4271308850582544]],
+ab:[[8,0.07180135142558919],[9,0.05969207028373023],[10,0.062054189637603535],[11,0.056526255049047895],[12,0.06067629267388231],[13,0.058590697088112945],[14,0.056798436142484796],[15,0.06040828062104658],[16,0.06686706533209683],[17,0.06428347444339919],[18,0.07210242587601078],[19,0.07411234959769691],[20,0.08391383560175758],[21,0.10090669786487277]],
+aht:[["billing",246.44823785803237,10.083524283935242,52.41514943960149,308.9469115815691],["sales",337.19320597118815,9.989646128795695,71.43181733434427,418.6146694343281],["tech support",430.9015691635221,9.925159822210581,91.7604999713507,532.5872289570833]],
+sh:[["billing",0.4421562689279225,0.33443506139892015],["sales",0.22149936677495732,0.22700691608367587],["tech support",0.3363443642971202,0.438558022517404]]};
+const HL={all:["68.89%","408.5 s"],billing:["68.5%","308.9 s"],sales:["70.0%","418.6 s"],"tech support":["68.6%","532.6 s"]};
+const $=s=>document.querySelector(s),pc=(v,d=1)=>(v*100).toFixed(d)+"%",h2=h=>String(h).padStart(2,"0")+":00";
+const NS="http://www.w3.org/2000/svg";let Q="all";
+
+function cols(id,rows,max,color,tgt,hiIdx){
+ const W=$("#"+id).clientWidth||640,H=250,L=44,B=28,T=14,n=rows.length,bw=(W-L-8)/n,ph=H-B-T;let s="";
+ for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;s+=`<line class="gl" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+3}" text-anchor="end">${id==="c6"?(max*i/4*100).toFixed(0)+" pts":pc(max*i/4,0)}</text>`}
+ rows.forEach(([h,v],i)=>{const hh=v/max*ph,x=L+i*bw+4,c=i===hiIdx?"var(--rd)":color;
+  s+=`<rect class="bar" data-tip="<b>${h2(h)}</b><br>${LB[id]}: ${id==="c6"?(v*100).toFixed(2)+" pts":pc(v,2)}" x="${x}" y="${T+ph-hh}" width="${bw-8}" height="${hh}" rx="2" fill="${c}" style="color:${c};transition-delay:${i*45}ms"/><text x="${x+(bw-8)/2}" y="${H-10}" text-anchor="middle">${String(h).padStart(2,"0")}</text><text class="vl" display="${bw<34?"none":"inline"}" x="${x+(bw-8)/2}" y="${T+ph-hh-5}" text-anchor="middle" style="fill:var(--tx);transition-delay:${i*45+500}ms">${id==="c6"?(v*100).toFixed(1):(v*100).toFixed(1)+"%"}</text>`});
+ if(tgt){const y=T+ph-tgt/max*ph;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--am)" stroke-dasharray="5 4"/><text x="${W}" y="${y-5}" text-anchor="end" style="fill:var(--am)">TARGET ${pc(tgt,0)}</text>`}
+ $("#"+id).innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
+
+function gauge(){
+ const r=100,C=2*Math.PI*r,a=.8*2*Math.PI-Math.PI/2,x=120+Math.cos(a)*r,y=120+Math.sin(a)*r,x2=120+Math.cos(a)*(r+12),y2=120+Math.sin(a)*(r+12);
+ $("#gg").innerHTML=`<defs><linearGradient id="gr"><stop offset="0" stop-color="#4de1ff"/><stop offset="1" stop-color="#5dffb0"/></linearGradient></defs>
+ <circle cx="120" cy="120" r="${r}" fill="none" stroke="#10263b" stroke-width="14"/>
+ <circle cx="120" cy="120" r="${r}" fill="none" stroke="url(#gr)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 120 120)" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-tip="Service level: 68.89%<br>Target: 80%"><animate attributeName="stroke-dashoffset" from="${C}" to="${C*(1-.6889)}" dur="1.8s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/></circle>
+ <line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="var(--am)" stroke-width="3"/>
+ <circle cx="120" cy="120" r="80" fill="none" stroke="#16324a" stroke-dasharray="2 6"/>`}
+
+function donut(){
+ const r=70,C=2*Math.PI*r,m=D.sm[0][1];
+ $("#c2").innerHTML=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--rd)" stroke-width="22" data-tip="Misses 80/20: ${pc(D.sm[1][1],2)}"/>
+ <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--cy)" stroke-width="22" stroke-dasharray="${C*m} ${C}" transform="rotate(-90 100 100)" data-tip="Meets 80/20: ${pc(m,2)}"/>
+ <text x="100" y="98" text-anchor="middle" style="font-size:22px;fill:var(--tx)">${pc(m)}</text><text x="100" y="114" text-anchor="middle">MEET 80/20</text>`}
+
+function stack(){
+ const W=$("#c4").clientWidth||640,L=88,sc=(W-L-62)/540;let s="";
+ D.aht.forEach(([q,t,h,w,a],i)=>{const y=14+i*62,dim=Q!=="all"&&Q!==q?"dim":"";let x=L;
+  s+=`<g class="${dim}"><text x="${L-10}" y="${y+22}" text-anchor="end" style="fill:var(--tx);font-size:12px">${q}</text>`;
+  [["Talk",t,"var(--cy)"],["Hold",h,"var(--am)"],["After-call work",w,"var(--gn)"]].forEach(([n,v,c])=>{
+   s+=`<rect class="hb" data-tip="<b>${q}</b><br>${n}: ${v.toFixed(1)} s" x="${x}" y="${y}" width="${v*sc}" height="30" rx="2" fill="${c}" style="color:${c};transition-delay:${i*140}ms"/>${v*sc>40?`<text class="vl" x="${x+v*sc/2}" y="${y+19}" text-anchor="middle" style="fill:var(--on);font-size:11px;font-weight:700">${v.toFixed(0)} s</text>`:""}`;x+=v*sc});
+  s+=`<text x="${x+8}" y="${y+20}" style="fill:var(--tx);font-size:12px">${a.toFixed(1)} s</text></g>`});
+ $("#c4").innerHTML=`<svg viewBox="0 0 ${W} 196">${s}</svg>`}
+
+function share(){
+ const W=$("#c5").clientWidth||640,L=88,sc=(W-L-46)/.5;let s="";
+ D.sh.forEach(([q,c,t],i)=>{const y=12+i*66,dim=Q!=="all"&&Q!==q?"dim":"";
+  s+=`<g class="${dim}"><text x="${L-10}" y="${y+26}" text-anchor="end" style="fill:var(--tx);font-size:12px">${q}</text>
+  <rect class="hb" data-tip="<b>${q}</b><br>Share of handled calls: ${pc(c,2)}" x="${L}" y="${y}" width="${c*sc}" height="22" rx="2" fill="var(--cy)" style="color:var(--cy);transition-delay:${i*140}ms"/><text x="${L+c*sc+8}" y="${y+15}" style="fill:var(--tx)">${pc(c)}</text>
+  <rect class="hb" data-tip="<b>${q}</b><br>Share of total handle time: ${pc(t,2)}" x="${L}" y="${y+26}" width="${t*sc}" height="22" rx="2" fill="var(--rd)" style="color:var(--rd);transition-delay:${i*140+70}ms"/><text x="${L+t*sc+8}" y="${y+41}" style="fill:var(--tx)">${pc(t)}</text></g>`});
+ $("#c5").innerHTML=`<svg viewBox="0 0 ${W} 210">${s}</svg>`}
+
+function roRender(){const[a,b]=HL[Q];$("#ro").innerHTML=`<span>Queue<br><b>${Q}</b></span><span>Service level<br><b>${a}</b></span><span>AHT<br><b>${b}</b></span>`}
+function chips(){$("#chips").innerHTML=["all","billing","sales","tech support"].map(q=>`<button class="chip ${q===Q?"on":""}" data-q="${q}">${q}</button>`).join("")}
+function update(){chips();roRender();stack();share();qsl();work();document.querySelectorAll("#aht,#sh,#qs").forEach(e=>e.classList.add("in"))}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){Q=b.dataset.q;update()}});
+
+const LB={c1:"Service level",c3:"Abandon rate",c6:"Gap to 80% target"};
+const T={service_level_by_hour:{c:["hour", "service_level"],r:D.sl},slots_meet_vs_miss:{c:["result", "share"],r:D.sm},abandonment_by_hour:{c:["hour", "abandon_rate"],r:D.ab},aht_by_queue:{c:["queue_name", "talk_time_sec", "hold_time_sec", "work_time_sec", "aht"],r:D.aht},calls_vs_handle_time_share:{c:["queue_name", "Share of handled calls", "Share of total handle time"],r:D.sh},service_level_by_queue:{c:["queue_name","service_level"],r:[["billing",.685],["sales",.7],["tech support",.686]]},call_outcomes:{c:["outcome","calls"],r:[["Handled",363962],["Abandoned",24567]]}};
+const BL=["> loading 5 source tables ........ ok","> simulated-data flag ............ ON","> real company or customer data .. NONE","> target service level ........... 80%","> designed by Saleh Hossam","> all systems nominal"];
+function boot(){document.body.classList.add("live");const _b=$("#boot");_b&&_b.remove();return;const b=$("#boot"),p=$("#bl");const go=()=>{if(b.classList.contains("off"))return;b.classList.add("off");document.body.classList.add("live");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)cnt();setTimeout(()=>b.remove(),1300)};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){go();return}
+ $("#sk").onclick=go;let i=0;(function n(){if(b.classList.contains("off"))return;if(i<BL.length){p.textContent+=BL[i++]+"\n";$("#bf").style.width=(i/BL.length*100)+"%";setTimeout(n,180)}else setTimeout(go,300)})()}
+function cnt(){return;document.querySelectorAll(".k b").forEach(b=>{const t=b.textContent,m=t.match(/[\d,]+\.?\d*/);if(!m)return;const n=parseFloat(m[0].replace(/,/g,"")),d=(m[0].split(".")[1]||"").length,t0=performance.now();(function f(now){const p=Math.min((now-t0)/1400,1),v=n*(1-Math.pow(1-p,3));b.textContent=t.replace(m[0],d?v.toFixed(d):Math.round(v).toLocaleString("en-US"));if(p<1)requestAnimationFrame(f)})(t0)})}
+let HF=[8,21];const F=a=>a.filter(r=>r[0]>=HF[0]&&r[0]<=HF[1]);
+function charts(){const w=$("#so").value==="w",s=F(D.sl),a=F(D.ab),o=(d,f)=>w?[...d].sort(f):d,lo=(x,y)=>x[1]-y[1],hi=(x,y)=>y[1]-x[1];
+cols("c1",o(s,lo),1,"var(--cy)",.8,-1);cols("c6",o(s.map(([h,v])=>[h,.8-v]),hi),.2,"var(--rd)",0,-1);const b=o(a,hi),m=Math.max(...a.map(r=>r[1]));cols("c3",b,.12,"var(--am)",0,b.findIndex(r=>r[1]===m));
+const S=[...s].sort(lo),A=[...a].sort(lo),k=(n,r,d)=>`<span>${n}<br><b>${pc(r[1],d)}</b> at ${h2(r[0])}</span>`;
+$("#ws").innerHTML=k("Best service level",S.at(-1))+k("Worst service level",S[0])+k("Lowest abandonment",A[0])+k("Highest abandonment",A.at(-1));scatter();
+document.querySelectorAll("[data-w]").forEach(e=>e.classList.toggle("on",e.dataset.w===HF.join()))}
+function scatter(){const W=$("#c9").clientWidth||640,X=v=>46+(v-.66)/.05*(W-66),Y=v=>220-(v-.05)/.06*200;let s="";
+for(let i=0;i<=3;i++){const v=.05+i*.02;s+=`<line class="gl" x1="46" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="40" y="${Y(v)+3}" text-anchor="end">${pc(v,0)}</text>`}
+for(let i=0;i<=5;i++){const v=.66+i*.01;s+=`<text x="${X(v)}" y="238" text-anchor="middle">${pc(v,0)}</text>`}
+D.sl.forEach(([h,v],i)=>{const q=D.ab[i][1],on=h>=HF[0]&&h<=HF[1];s+=`<circle class="${on?"":"dim"}" cx="${X(v)}" cy="${Y(q)}" r="6" fill="var(${h>=18?"--rd":"--cy"})" data-tip="<b>${h2(h)}</b><br>Service level ${pc(v)}<br>Abandonment ${pc(q)}"/>`;if(h>=19||h===10)s+=`<text x="${X(v)-9}" y="${Y(q)+3}" text-anchor="end">${h2(h)}</text>`});
+$("#c9").innerHTML=`<svg viewBox="0 0 ${W} 256">${s}<text x="${W}" y="254" text-anchor="end">Service level →</text><text x="46" y="10">Abandonment ↑</text></svg>`}
+function work(){const m=$("#wm").value,W=$("#c10").clientWidth||640,d=D.sh.map(([q,c])=>{const n=c*363962;return[q,m==="c"?n:n*D.aht.find(a=>a[0]===q)[4]/3600]}).sort((a,b)=>b[1]-a[1]),M=d[0][1];
+$("#c10").innerHTML=`<svg viewBox="0 0 ${W} 120">`+d.map(([q,v],i)=>{const w=v/M*(W-150),y=i*40+6,t=Math.round(v).toLocaleString("en-US")+(m==="c"?" calls":" h");return `<g class="${Q!=="all"&&Q!==q?"dim":""}"><text x="80" y="${y+18}" text-anchor="end">${q}</text><rect x="88" y="${y}" width="${w}" height="26" rx="3" fill="var(--cy)"/><text x="${96+w}" y="${y+18}">${t}</text></g>`}).join("")+`</svg>`}
+const opt=()=>Array.from({length:14},(_,i)=>`<option value="${i+8}">${h2(i+8)}</option>`).join("");
+$("#ha").innerHTML=opt();$("#hb").innerHTML=opt();$("#hb").value=21;
+$("#wm").onchange=work;
+$("#hw").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){const[x,y]=b.dataset.w.split(",");$("#ha").value=x;$("#hb").value=y;$("#hw").dispatchEvent(new Event("change"))}});
+$("#hw").addEventListener("change",()=>{let a=+$("#ha").value,b=+$("#hb").value;if(a>b)[a,b]=[b,a];HF=[a,b];$("#ha").value=a;$("#hb").value=b;charts()});
+function qsl(){const W=$("#c7").clientWidth||640,L=88,sc=W-L-46;let s="";
+ T.service_level_by_queue.r.forEach(([q,v],i)=>{const y=14+i*44,dim=Q!=="all"&&Q!==q?"dim":"";
+  s+=`<g class="${dim}"><text x="${L-10}" y="${y+16}" text-anchor="end" style="fill:var(--tx);font-size:12px">${q}</text><rect class="hb" data-tip="<b>${q}</b><br>Service level: ${pc(v)}" x="${L}" y="${y}" width="${v*sc}" height="24" rx="2" fill="var(--cy)" style="color:var(--cy)"/><text x="${L+v*sc+8}" y="${y+16}" style="fill:var(--tx)">${pc(v)}</text></g>`});
+ const tx=L+.8*sc;s+=`<line x1="${tx}" x2="${tx}" y1="4" y2="138" stroke="var(--am)" stroke-dasharray="5 4"/><text x="${tx}" y="152" text-anchor="middle" style="fill:var(--am)">TARGET 80%</text>`;
+ $("#c7").innerHTML=`<svg viewBox="0 0 ${W} 160">${s}</svg>`;
+ const W2=$("#c8").clientWidth||640,o=388529,hd=363962,ab=24567,w=W2-20;
+ $("#c8").innerHTML=`<svg viewBox="0 0 ${W2} 90"><rect class="hb" data-tip="Handled: ${hd.toLocaleString("en-US")} (${pc(hd/o,2)})" x="10" y="20" width="${hd/o*w}" height="34" fill="var(--cy)" style="color:var(--cy)"/><rect class="hb" data-tip="Abandoned: ${ab.toLocaleString("en-US")} (${pc(ab/o,2)})" x="${10+hd/o*w}" y="20" width="${ab/o*w}" height="34" fill="var(--rd)" style="color:var(--rd)"/><text x="10" y="76">HANDLED ${hd.toLocaleString("en-US")} (${pc(hd/o)})</text><text x="${W2-10}" y="76" text-anchor="end" style="fill:var(--rd)">ABANDONED ${ab.toLocaleString("en-US")} (${pc(ab/o)})</text></svg>`}
+const csv=n=>[T[n].c.join(","),...T[n].r.map(r=>r.join(","))].join("\n");
+const dl=(f,t)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=f;a.click()};
+$("#tb").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(b)dl(b.dataset.x+".csv",csv(b.dataset.x))});
+$("#xa").onclick=()=>dl("flight_deck_tables.csv",Object.keys(T).map(n=>"### "+n+"\n"+csv(n)).join("\n\n"));
+document.querySelector(".vt").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;document.querySelectorAll(".vt .chip").forEach(x=>x.classList.toggle("on",x===b));$("#dv").hidden=b.dataset.v!=="d";$("#tv").hidden=b.dataset.v==="d";scrollTo(0,0)});
+const sh={};function draw(){$("#tb").innerHTML=Object.entries(T).map(([n,t])=>{const all=sh[n]||t.r.length<=5,rows=all?t.r:t.r.slice(0,5);return `<div class="card"><div class="ro"><div><b>${n}</b><div class="cap" style="margin:2px 0 0">${all?"All "+t.r.length+" rows":"Sample: first 5 of "+t.r.length+" rows"} / ${t.c.length} columns</div></div><div><button class="chip" data-x="${n}">Export full CSV</button> ${t.r.length>5?`<button class="chip" data-all="${n}">${all?"Show sample":"Show all rows"}</button>`:""}</div></div><div class="tw"><table><thead><tr>${t.c.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${typeof v==="number"?(Number.isInteger(v)?v:v.toFixed(4)):v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`}).join("")}
+$("#tb").addEventListener("click",e=>{const b=e.target.closest("[data-all]");if(b){sh[b.dataset.all]=!sh[b.dataset.all];draw()}});draw();
+console.log("Contact Center Performance Dashboard: designed by Saleh Hossam. Simulated data only.");
+const root=document.documentElement,th=t=>{root.dataset.theme=t;$("#th").textContent=t==="light"?"Dark mode":"Light mode"};
+let saved;try{saved=localStorage.getItem("fd-theme")}catch(e){}
+th(saved||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+$("#th").onclick=()=>{const t=root.dataset.theme==="light"?"dark":"light";th(t);try{localStorage.setItem("fd-theme",t)}catch(e){}};
+document.querySelector("nav").addEventListener("click",()=>{if($("#dv").hidden)document.querySelector('[data-v="d"]').click()});
+let rt,lw=innerWidth;addEventListener("resize",()=>{if(innerWidth===lw)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{charts();update()},150)});
+gauge();donut();
+charts();update();boot();
+
+const tip=$("#tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]");
+ if(!t){tip.style.opacity=0;return}
+ tip.innerHTML=t.dataset.tip;tip.style.opacity=1;
+ tip.style.left=Math.min(e.clientX+14,innerWidth-270)+"px";tip.style.top=(e.clientY+14)+"px"});
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add("in")}),{threshold:.15});
+document.querySelectorAll("section").forEach(s=>io.observe(s));
+addEventListener("scroll",()=>{$("#prog").style.width=100*scrollY/(document.body.scrollHeight-innerHeight)+"%"});
+
+(function(){const c=$("#bg"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let w,h,st,paused=false,t=0,last=0;
+function rs(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+st=Array.from({length:Math.max(70,Math.min(160,w/9|0))},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*1.6+.4}));draw()}
+let mx=.5,my=.5,sx=.5,sy=.5;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
+function draw(){const L=root.dataset.theme==="light";sx+=(mx-sx)*.04;sy+=(my-sy)*.04;
+x.globalCompositeOperation="source-over";x.clearRect(0,0,w,h);if(!L)x.globalCompositeOperation="lighter";
+const g=x.createRadialGradient(w*sx,h*sy,0,w*sx,h*sy,Math.max(w,h)*.4);g.addColorStop(0,L?"rgba(14,165,233,.14)":"rgba(77,225,255,.10)");g.addColorStop(1,"rgba(77,225,255,0)");x.fillStyle=g;x.fillRect(0,0,w,h);
+const N=w<700?9:14,step=w<700?16:20;
+[[.74,.13,0,L?"3,105,161":"77,225,255"],[.86,.10,2.1,L?"4,120,87":"94,255,176"],[.20,.07,4.2,L?"79,70,229":"96,130,255"]].forEach(([base,amp,ph,col],r)=>{
+const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},.3)`);gr.addColorStop(1,`rgba(${col},.08)`);const Y=(u,k)=>h*base+Math.sin(u*5+t*.55+ph+k*2.2+(window.__sy||0)*.0007)*h*amp*(.45+.55*Math.sin(u*2.3-t*.3+k*3+ph))+Math.sin(u*11-t*.9+k*5)*h*.012+(k-.5)*h*.09+(sy-.5)*40*(r+1)*Math.exp(-((u-sx)**2)*14);
+for(let i=0;i<N;i++){const k=i/(N-1),edge=Math.sin(k*Math.PI),a=(L?.34:.3)*(.25+edge*.75)*(r===2?.5:1);
+x.strokeStyle=gr;x.globalAlpha=a/.3;x.lineWidth=1;x.beginPath();for(let p=0;p<=w+step;p+=step)x.lineTo(p,Y(p/w,k));x.stroke()}
+x.globalAlpha=1;for(let n=0;n<4;n++){const u=(t*(.05+n*.012)+n*.27+r*.13)%1,k=(n*.31+.1)%1;
+for(let q=0;q<18;q++){const v=u-q*.004;x.fillStyle=`rgba(${col},${.8*(1-q/18)**2})`;x.beginPath();x.arc(v*w,Y(v,k),2.6*(1-q/22),0,7);x.fill()}}})}
+let fl=0;function f(n){if(!paused&&!still){t+=Math.min(n-last,50)/1000;if(fl=!fl)draw()}last=n;requestAnimationFrame(f)}
+rs();addEventListener("resize",rs);
+const mb=document.createElement("button");mb.className="chip";mb.textContent="Pause motion";$("#th").after(mb);
+mb.onclick=()=>{paused=!paused;root.classList.toggle("still",paused);document.querySelectorAll("svg").forEach(s=>paused?s.pauseAnimations():s.unpauseAnimations());mb.textContent=paused?"Play motion":"Pause motion"}})();
+
+(function(){function deco(el){el.querySelectorAll(".bar,.hb").forEach(r=>r.style.animationDelay=r.style.transitionDelay);
+const s=el.querySelector("svg");if(!s||!/^c[13]$/.test(el.id)||$("#so").value==="w")return;
+const bs=[...s.querySelectorAll(".bar")],P=bs.map(r=>[+r.getAttribute("x")+ +r.getAttribute("width")/2,+r.getAttribute("y")]),base=+bs[0].getAttribute("y")+ +bs[0].getAttribute("height");
+let d="M"+P[0].join(" ");for(let k=0;k<P.length-1;k++){const a=P[k-1]||P[k],b=P[k],c=P[k+1],e=P[k+2]||c;d+="C"+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6,c[0],c[1]].join(" ")}
+const ar=d+"L"+P[P.length-1][0]+" "+base+"L"+P[0][0]+" "+base+"Z";
+s.insertAdjacentHTML("beforeend",`<path class="area" d="${ar}"/><path class="trend" pathLength="1" d="${d}"/>`+(matchMedia("(prefers-reduced-motion:reduce)").matches?"":`<circle class="pulse" r="4"><animateMotion dur="6s" repeatCount="indefinite" path="${d}"/></circle>`))}
+["c1","c3","c4","c5","c6","c7","c8"].forEach(id=>{const el=$("#"+id);if(!el)return;deco(el);new MutationObserver(()=>{if(!el.dataset.b){el.dataset.b=1;deco(el);setTimeout(()=>delete el.dataset.b)}}).observe(el,{childList:true})});
+const hd=$("header"),fit=()=>root.style.setProperty("--hh",hd.offsetHeight+"px");new ResizeObserver(fit).observe(hd);
+const o=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:0,rootMargin:"0px 0px -60px"});document.querySelectorAll("section").forEach(s=>o.observe(s));
+document.addEventListener("pointermove",e=>{const k=e.target.closest(".card");if(k){const b=k.getBoundingClientRect();k.style.setProperty("--x",e.clientX-b.left+"px");k.style.setProperty("--y",e.clientY-b.top+"px")}});
+})();
+</script>
+<script>
+(function(){const secs=[...document.querySelectorAll("main section")].filter(s=>s.offsetParent),root=document.documentElement;
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.querySelectorAll('[id^="c"]').forEach(c=>{if(!/^c\d+$/.test(c.id))return;c.classList.remove("wipe");if(e.isIntersecting){void c.offsetWidth;c.classList.add("wipe")}})),{rootMargin:"0px 0px -15% 0px"});
+secs.forEach(s=>io.observe(s));
+})();
+</script>
+<script>
+(function(){const hd=document.querySelector("header");
+const items=[["OFFERED",388529],["HANDLED",363962],["ABANDONED",24567,"i"],["SERVICE LEVEL",68.89,"b","%",2],["TARGET",80,"b","%",0],["ASA",24.16,"b"," s",2],["AHT",408.5,"b"," s",1],["TECH SUPPORT AHT",532.6,"b"," s",1],["BILLING AHT",308.9,"b"," s",1]];
+const row=()=>"<span><u>●</u>LIVE · SIMULATED DATA</span>"+items.map(([n,v,c,s,d])=>`<span>${n}<${c||"b"} data-v="${v}" data-d="${d||0}" data-s="${s||""}">0</${c||"b"}></span>`).join("");
+const t=document.createElement("div");t.className="tick";t.innerHTML="<div>"+row()+row()+"</div>";hd.append(t);
+const fmt=(e,p)=>{const v=+e.dataset.v*p,d=+e.dataset.d;e.textContent=v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})+e.dataset.s};
+const els=[...t.querySelectorAll("[data-v]")],red=matchMedia("(prefers-reduced-motion:reduce)").matches,t0=performance.now()+600;
+(function f(n){const p=red?1:Math.max(0,Math.min(1,(n-t0)/2400)),e=1-Math.pow(1-p,3);els.forEach(x=>fmt(x,e));if(p<1)requestAnimationFrame(f)})(performance.now())})();
+</script>
+<script>
+(function(){const hd=document.querySelector("header"),root=document.documentElement;let ly=scrollY,tk=0;window.__sy=scrollY;window.__warp=0;
+addEventListener("scroll",()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=scrollY,d=y-ly;window.__sy=y;window.__warp=Math.min(1,Math.max(window.__warp,Math.abs(d)/55));
+if(y<80)hd.classList.remove("gone");else if(d>5)hd.classList.add("gone");else if(d<-5)hd.classList.remove("gone");ly=y})},{passive:true});
+const red=matchMedia("(prefers-reduced-motion:reduce)").matches,st=new WeakMap(),labels=["CALCULATING","AGGREGATING","RENDERING"];
+function fin(c){const s=st.get(c);if(!s)return;st.delete(c);cancelAnimationFrame(s.raf);s.o.remove();c.classList.remove("hold");
+c.querySelectorAll("*").forEach(e=>{if(e.style.animationName!==undefined&&e.matches(".bar,.hb,.trend,circle,path")){e.style.animationName="none"}});void c.offsetWidth;
+c.querySelectorAll("*").forEach(e=>{if(e.style.animationName==="none")e.style.animationName=""});c.classList.remove("wipe");void c.offsetWidth;c.classList.add("wipe")}
+function begin(c,i){return;const p=c.parentElement,a=c.getBoundingClientRect(),b=p.getBoundingClientRect(),o=document.createElement("div");
+o.className="calc";o.style.cssText=`left:${a.left-b.left}px;top:${a.top-b.top}px;width:${a.width}px;height:${Math.max(a.height,80)}px`;o.innerHTML='<span></span><i><b></b></i>';p.append(o);c.classList.add("hold");
+const txt=o.firstChild,bar=o.querySelector("b"),dur=800+(i%3)*250,t0=performance.now(),lab=labels[i%3],s={o};st.set(c,s);
+(function step(n){const q=Math.min(1,(n-t0)/dur),e=q<.7?q/.7*.55:.55+(q-.7)/.3*.45;txt.textContent=lab+" "+Math.round(e*100)+"%";bar.style.width=e*100+"%";if(q<1)s.raf=requestAnimationFrame(step);else{o.style.opacity=0;setTimeout(()=>fin(c),120)}})(t0)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const cs=[...e.target.querySelectorAll('[id^="c"]')].filter(c=>/^c\d+$/.test(c.id));
+cs.forEach((c,i)=>{if(e.isIntersecting)begin(c,i);else fin(c)})}),{rootMargin:"0px 0px -15% 0px"});
+document.querySelectorAll("main section").forEach(s=>s.offsetParent&&io.observe(s))})();
+</script>
+<script>
+(function(){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.isIntersecting)),{rootMargin:"0px 0px -12% 0px"});document.querySelectorAll("main section").forEach(s=>io.observe(s))})();
+</script>
+<script>
+(function(){
+/* ---- pop labels: hover previews, click pins ---- */
+const pop=document.createElement("div");pop.id="pop";document.body.append(pop);let pin=null;
+const find=el=>{if(!el.closest)return null;const s=el.closest("main svg [data-tip]");if(s)return[s,s.dataset.tip];const sh=el.closest("main svg rect,main svg circle");if(!sh)return null;const g=sh.closest("g"),tx=g?[...g.querySelectorAll("text")].map(x=>x.textContent.trim()).filter(Boolean):[];return tx.length?[sh,tx.join(" · ")]:null};
+function show(html,x,y){pop.innerHTML=html;const w=pop.offsetWidth;pop.classList.toggle("flip",y<pop.offsetHeight+40);pop.style.left=Math.max(w/2+8,Math.min(innerWidth-w/2-8,x))+"px";pop.style.top=y+"px";pop.classList.add("on")}
+function unpin(){if(pin)pin.classList.remove("sel");pin=null;pop.classList.remove("on")}
+document.addEventListener("pointermove",e=>{if(pin||e.pointerType!=="mouse")return;const r=find(e.target);r?show(r[1],e.clientX,e.clientY):pop.classList.remove("on")});
+document.addEventListener("click",e=>{const r=find(e.target);if(!r){unpin();return}const same=pin===r[0];unpin();if(same)return;pin=r[0];y0=scrollY;pin.classList.add("sel");show(r[1],e.clientX,e.clientY)});
+addEventListener("keydown",e=>e.key==="Escape"&&unpin());let y0=0;addEventListener("scroll",()=>{if(pin&&Math.abs(scrollY-y0)>40)unpin()},{passive:true});
+/* ---- scroll-driven donut ---- */
+const NS="http://www.w3.org/2000/svg",R=92,C=2*Math.PI*R,red=matchMedia("(prefers-reduced-motion:reduce)").matches;let S=null;
+function build(svg){const g=t=>{const m=[...svg.querySelectorAll("[data-tip]")].map(e=>e.dataset.tip).find(x=>x.startsWith(t));return m?parseFloat(m.match(/([\d.]+)%/)[1]):NaN},pM=g("Meets")/100,pX=g("Misses")/100;if(!(pM>0&&pX>0)||svg.dataset.up)return;svg.dataset.up=1;
+const gap=14,sub=.502,subPct=(pX*sub*100).toFixed(1);let tk="";for(let i=0;i<72;i++){const a=i*5,l=i%6?5:10;tk+=`<line x1="130" y1="${6}" x2="130" y2="${6+l}" transform="rotate(${a} 130 130)"/>`}
+svg.setAttribute("viewBox","0 0 260 260");svg.innerHTML=`<defs><linearGradient id="dgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cy)"/><stop offset="1" stop-color="var(--gn)"/></linearGradient><linearGradient id="dgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--rd)"/><stop offset="1" stop-color="var(--am)"/></linearGradient></defs>
+<g class="tk nt" id="dtk">${tk}</g><circle class="trk" cx="130" cy="130" r="${R}" stroke-width="22"/><circle class="trk" cx="130" cy="130" r="64" stroke-width="7"/>
+<circle class="arc" id="dm" cx="130" cy="130" r="${R}" stroke="url(#dgm)" stroke-width="22" transform="rotate(-90 130 130)" data-tip="<b>Meets 80/20</b><br>${(pM*100).toFixed(2)}% of queue-slots"/>
+<circle class="arc" id="dx" cx="130" cy="130" r="${R}" stroke="url(#dgx)" stroke-width="22" transform="rotate(${-90+pM*360} 130 130)" data-tip="<b>Misses 80/20</b><br>${(pX*100).toFixed(2)}% of queue-slots"/>
+<circle class="arc" id="ds" cx="130" cy="130" r="64" stroke="var(--am)" stroke-width="7" transform="rotate(${-90+pM*360} 130 130)" data-tip="<b>Misses below 50% service level</b><br>50.2% of the misses, about ${subPct}% of all slots"/>
+<g class="nt"><text class="big" id="dn" x="130" y="132" text-anchor="middle">0%</text><text class="sm" x="130" y="152" text-anchor="middle">MEET 80/20</text></g>`;
+S={svg,pM,pX,sub,len:(p,k)=>Math.max(0,p*C*k-gap)};upd()}
+function upd(){if(!S||!S.svg.isConnected)return;const r=S.svg.getBoundingClientRect();let p=red?1:Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.6)));p=p*p*(3-2*p);
+const q=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a))),s=S.svg,set=(id,l)=>{const e=s.querySelector("#"+id);if(e)e.style.strokeDasharray=Math.max(0,l)+" "+C};
+set("dm",S.len(q(0,.7),S.pM));set("dx",S.len(q(.4,.9),S.pX));set("ds",(S.pX*S.sub*2*Math.PI*64*q(.6,1))-10);
+const n=s.querySelector("#dn");if(n)n.textContent=(S.pM*100*q(0,.7)).toFixed(1)+"%";const t=s.querySelector("#dtk");if(t)t.setAttribute("transform","rotate("+p*140+" 130 130)")}
+const get=()=>{const s=document.querySelector("#c2");s&&build(s)};get();
+const par=document.querySelector("#c2")&&document.querySelector("#c2").parentElement;par&&new MutationObserver(get).observe(par,{childList:true});
+let tk=0;addEventListener("scroll",()=>{if(!tk){tk=1;requestAnimationFrame(()=>{tk=0;upd()})}},{passive:true});addEventListener("resize",upd);
+})();
+</script>
+<script>
+(function(){
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const root=document.documentElement,dv=document.getElementById("dv");if(!dv)return;
+const WRAP=".facts,.pipe,.dqg,.dqg3,.two,.kpis,.scr,.fb,.pair,.stk",CNT=".k b,.jn b,.facts b,.flow b,.kp b,.gauge .c b",
+TX="svg,select,button,table,.ro,.chips,#pop,.calc,script,style,textarea",RE=/\d[\d,]*\.?\d*/g;
+const fmt=(m,e)=>{const d=(m.split(".")[1]||"").length,v=parseFloat(m.replace(/,/g,""));return(v*e).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})};
+
+/* which blocks fly in: cards, KPI tiles, headings, paragraphs, chip rows ... */
+function collect(sec){const out=[];(function walk(p){[...p.children].forEach(el=>{
+ if(el.matches("script,style,canvas"))return;
+ if(el.matches(".card,.k,.gauge"))out.push(el);
+ else if(el.matches(WRAP)||(sec.classList.contains("hero")&&p===sec))walk(el);
+ else out.push(el)})})(sec);return out}
+
+/* typing + count-up, one run per block */
+function stop(el){const s=el._ty;if(!s)return;el._ty=null;cancelAnimationFrame(s.raf);
+ s.items.forEach(it=>{it.n.nodeValue=it.full;it.box.replaceWith(it.n)});s.cs.forEach(c=>{c.b.textContent=c.o;c.b.style.minWidth="";c.b.style.display=""})}
+function start(el){stop(el);if(RM)return;
+ const cs=[...el.querySelectorAll(CNT)].filter(b=>b.childNodes.length===1&&b.firstChild.nodeType===3&&/\d/.test(b.textContent)).map(b=>({b,o:b.textContent}));
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(TX)&&!cs.some(c=>c.b===n.parentElement)?1:2}),nodes=[];let n;
+ while(n=w.nextNode())nodes.push(n);
+ const items=[];let at=0;
+ nodes.forEach(n=>{const full=n.nodeValue,box=document.createElement("tw-x"),a=document.createElement("tw-a"),b=document.createElement("tw-b");
+  b.textContent=full;box.append(a,b);n.replaceWith(box);items.push({n,full,a,b,box,at});at+=full.length+4});
+ cs.forEach(c=>{const w=c.b.offsetWidth;if(getComputedStyle(c.b).display==="inline")c.b.style.display="inline-block";c.b.style.minWidth=w+"px";c.b.textContent=c.o.replace(RE,m=>fmt(m,0))});
+ const cps=Math.min(420,Math.max(70,at/3)),t0=performance.now()+320,st={items,cs,raf:0};el._ty=st;
+ (function step(now){if(el._ty!==st)return;if(root.classList.contains("still")){stop(el);return}
+  const pos=Math.max(0,(now-t0)/1000*cps);let act=null,left=0;
+  items.forEach(it=>{if(it.done)return;const c=Math.max(0,Math.min(it.full.length,Math.floor(pos-it.at)));
+   if(c>0){it.a.textContent=it.full.slice(0,c);it.b.textContent=it.full.slice(c)}
+   if(c>=it.full.length){it.done=1;it.a.classList.remove("cur")}else{left++;if(c>0)act=it}});
+  items.forEach(it=>{if(!it.done)it.a.classList.toggle("cur",it===act)});
+  cs.forEach(c=>{if(c.done)return;const p=Math.max(0,Math.min(1,(now-t0)/1300)),e=1-Math.pow(1-p,3);
+   c.b.textContent=c.o.replace(RE,m=>fmt(m,e));if(p>=1){c.b.textContent=c.o;c.done=1}else left++});
+  if(left)st.raf=requestAnimationFrame(step);else stop(el)})(t0)}
+
+/* pop in / fade out */
+function show(el,i){clearTimeout(el._t);el._t=setTimeout(()=>{
+ if(el.classList.contains("show"))return;
+ el.style.setProperty("--r",(i%2?.9:-.9)+"deg");
+ const sec=el.closest("section");sec&&sec.classList.add("in");
+ el.classList.remove("up");el.classList.add("show");start(el);
+ el.querySelectorAll("animate").forEach(a=>{try{a.beginElement()}catch(e){}});
+ el.querySelectorAll('[id^="c"]').forEach(c=>{if(!/^c\d+$/.test(c.id))return;c.classList.remove("wipe");c.style.animationDelay="300ms";void c.offsetWidth;c.classList.add("wipe")})
+},i*110)}
+function hide(el,top){clearTimeout(el._t);stop(el);el.classList.remove("show");el.classList.toggle("up",top)}
+
+const io=new IntersectionObserver(es=>{
+ if(window.__drive)return;
+ es.filter(e=>e.isIntersecting&&!e.target.classList.contains("show")).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left)
+  .forEach((e,i)=>show(e.target,Math.min(i,6)));
+ es.filter(e=>!e.isIntersecting&&(e.target.classList.contains("show")||e.target._t)).forEach(e=>hide(e.target,e.boundingClientRect.top<0))
+},{rootMargin:"-2% 0px -3% 0px"});
+dv.querySelectorAll("section").forEach(sec=>collect(sec).forEach(el=>{el.classList.add("rv");io.observe(el)}));
+window.__fly={show,hide};
+})();
+</script>
+<script>
+(function(){
+const dv=document.getElementById("dv");if(!dv)return;
+const root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---- tour content. sel = what gets the spotlight, marks = pulsing dots on specific bars ---- */
+const STEPS=[
+ {sel:[".gauge"],t:"The headline number",x:"68.89% of calls were answered inside the service-level window. The amber tick on the ring is the 80% target, so the contact center is about 11 points short."},
+ {sel:[".hero .kpis"],t:"Volume at a glance",x:"388,529 calls were offered and 363,962 handled. 24,567 callers (6.3%) hung up before reaching anyone. The 24.16 s average speed of answer is a lower bound, because waits are capped at 900 s."},
+ {sel:["#dq .facts"],t:"Where the data comes from",x:"Two raw exports became 14,700 half-hour interval rows over 175 days and three queues. Cleaning kept 99.2% of the call rows, and every removal is explained further down."},
+ {sel:["#sl h2","#hw","#ws"],t:"Filter the hourly view",x:"Choose an hour window or a preset, and sort worst-first. The hourly charts follow your choice. Over the full day, service level peaks at 70.8% (20:00) and dips to 66.8% (10:00).",pad:12},
+ {sel:[".card:has(#c1)"],t:"Every hour misses the target",x:"Hourly service level stays between 66.8% and 70.8%. The dashed 80% line is never reached, so there is no single bad hour to blame. Callers get much the same experience all day.",
+  marks:[{sel:"#c1 rect.bar",at:"10:00",label:"Worst 66.8%"},{sel:"#c1 rect.bar",at:"20:00",label:"Best 70.8%"}]},
+ {sel:[".card:has(#c6)"],t:"How far each hour falls short",x:"Same data, shown as the gap to target. Even the best hour, 20:00, is 9.2 points short, and the hardest, 10:00, is 13.2 points short.",
+  marks:[{sel:"#c6 rect.bar",at:"10:00",label:"13.2 pts short"},{sel:"#c6 rect.bar",at:"20:00",label:"9.2 pts short"}]},
+ {sel:["#sm .card"],t:"Slots that miss 80/20",x:"Of 14,677 queue-slots, 42.7% miss the 80/20 target. Half of those misses fall below 50% service level, so they are not near misses."},
+ {sel:["#qs .two"],t:"Queues and lost calls",x:"Sales leads at 70.0%, with billing (68.5%) and tech support (68.6%) right behind, so this is not one team's problem. On the right, 24,567 offered calls were abandoned."},
+ {sel:[".card:has(#c3)"],t:"Abandonment by hour",x:"Callers are most patient at 11:00 and 14:00 (5.7%). It then creeps up and reaches 10.1% at 21:00, about 1.8 times the 11:00 rate.",
+  marks:[{sel:"#c3 rect.bar",at:"11:00",label:"Calmest 5.7%"},{sel:"#c3 rect.bar",at:"21:00",label:"Peak 10.1%"}]},
+ {sel:[".card:has(#c9)"],t:"Do hang-ups fall when service improves?",x:"Each dot is one hour. Evening hours (red) sit higher than daytime hours (blue), so evenings lose more callers even at 20:00, when service is at its best. The reason is not proven yet."},
+ {sel:["#dw .card"],t:"Busy days, quiet days",x:"Monday brings 72,458 calls and Sunday 31,157, yet service level stays between 67.7% and 69.9%. Abandonment moves the other way: 7.5% on Sunday against 5.9% on Monday."},
+ {sel:["#aht .card"],t:"What drives handle time",x:"Tech support averages 532.6 s, 72% longer than billing at 308.9 s. Hold time is about 10 s everywhere, so the gap comes mostly from talk time. Use the queue chips above to focus on one queue."},
+ {sel:["#sh .card"],t:"Share of calls versus share of time",x:"Tech support takes 33.6% of calls but uses 43.9% of handle time. Billing is the reverse: 44.2% of calls and 33.4% of the time."},
+ {sel:["#rd .card.f"],t:"Findings, not guesses",x:"The page separates what the data shows from untested theories, such as thin evening staffing, and lists its limits. Testing those theories needs scheduled-agent counts per interval."},
+ {sel:["#bh .pipe"],t:"Built to be reproducible",x:"Clean, build the interval KPI table, analyse, then chart. Every notebook ends with a check against a known number, and the code is public on GitHub."}
+];
+const DWELL=s=>Math.min(15000,Math.max(7000,4500+s.x.split(/\s+/).length*210));
+
+/* ---- DOM ---- */
+const veil=document.createElement("div");veil.id="tr-veil";
+const spot=document.createElement("div");spot.id="tr-spot";
+const pop=document.createElement("div");pop.id="tr-pop";pop.setAttribute("role","dialog");pop.setAttribute("aria-live","polite");
+pop.innerHTML='<div id="tr-arr"><svg viewBox="0 0 24 24"><path d="M12 2 L22 15 H15 V22 H9 V15 H2 Z" fill="var(--cy)"/></svg></div><div class="th"><span class="st"></span><button class="x" aria-label="Close tour">×</button></div><h4></h4><p></p><div class="bar"><i></i></div><div class="ft"><button class="chip" data-a="prev">← Back</button><span class="sp"></span><button class="chip" data-a="play">⏸ Pause</button><button class="chip on" data-a="next">Next →</button></div>';
+document.body.append(veil,spot,pop);
+const $p=s=>pop.querySelector(s),bar=$p(".bar i"),arr=$p("#tr-arr"),bPlay=$p('[data-a=play]'),bNext=$p('[data-a=next]'),bPrev=$p('[data-a=prev]');
+let active=0,i=0,playing=true,settled=0,timer=0,raf=0,seq=0,marks=[];
+
+/* ---- geometry helpers ---- */
+const els=st=>st.sel.map(s=>dv.querySelector(s)).filter(Boolean);
+const dtop=el=>{let y=0;for(let e=el;e;e=e.offsetParent)y+=e.offsetTop;return y};
+function docBox(st){let t=1e9,b=-1e9;els(st).forEach(e=>{const y=dtop(e);t=Math.min(t,y);b=Math.max(b,y+e.offsetHeight)});return{t,b}}
+function box(st){const a=els(st);if(!a.length)return null;let l=1e9,t=1e9,r=-1e9,b=-1e9;
+ a.forEach(e=>{const x=e.getBoundingClientRect();l=Math.min(l,x.left);t=Math.min(t,x.top);r=Math.max(r,x.right);b=Math.max(b,x.bottom)});return{l,t,r,b}}
+
+/* ---- keep spotlight, popover and marks glued to the target (runs only while the tour is open) ---- */
+function layout(){
+ raf=requestAnimationFrame(layout);if(!active||!settled)return;
+ const st=STEPS[i],b=box(st);if(!b)return;
+ const vw=innerWidth,vh=innerHeight,mob=vw<700,pad=st.pad??8,pw=pop.offsetWidth,ph=pop.offsetHeight;
+ let l=b.l-pad,t=b.t-pad,r=b.r+pad,bt=b.b+pad;
+ l=Math.max(l,8);r=Math.min(r,vw-8);t=Math.max(t,8);bt=Math.min(bt,mob?vh-ph-24:vh-8);
+ spot.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(0,r-l)}px;height:${Math.max(0,bt-t)}px`;
+ const cx=(l+r)/2,gap=26;let mode="none",top,left;
+ if(mob){top=vh-ph-12;left=12}
+ else if(vh-bt-gap-16>=ph){mode="up";top=bt+gap}
+ else if(t-gap-16>=ph){mode="down";top=t-gap-ph}
+ else{top=vh-ph-22}
+ if(!mob){left=mode==="none"?vw-pw-24:Math.max(16,Math.min(vw-pw-16,cx-pw/2))}
+ pop.style.top=top+"px";if(!mob)pop.style.left=left+"px";
+ pop.classList.toggle("up",mode==="up");pop.classList.toggle("down",mode==="down");
+ if(mode!=="none")arr.style.left=Math.max(14,Math.min(pw-42,cx-left-14))+"px";
+ marks.forEach(m=>{const q=m.el.getBoundingClientRect();m.d.style.left=(q.left+q.width/2)+"px";m.d.style.top=q.top+"px"})}
+
+/* ---- steps ---- */
+function clearMarks(){marks.forEach(m=>m.d.remove());marks=[]}
+function addMarks(st){(st.marks||[]).forEach(m=>{
+ const el=[...dv.querySelectorAll(m.sel)].find(e=>(e.getAttribute("data-tip")||"").includes("<b>"+m.at+"</b>"));if(!el)return;
+ const d=document.createElement("div");d.className="tr-mark";d.innerHTML="<i></i><b>"+m.label+"</b>";document.body.append(d);marks.push({el,d});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")))})}
+function arm(){clearTimeout(timer);bar.style.transition="none";bar.style.width="0";
+ if(!playing||i>=STEPS.length-1)return;
+ const ms=DWELL(STEPS[i]);void bar.offsetWidth;bar.style.transition="width "+ms+"ms linear";bar.style.width="100%";
+ const my=seq;timer=setTimeout(()=>{if(my===seq&&active&&playing)go(i+1)},ms)}
+function fill(){const st=STEPS[i];
+ $p(".st").textContent="STEP "+(i+1)+" / "+STEPS.length;$p("h4").textContent=st.t;$p("p").textContent=st.x;
+ bPrev.disabled=i===0;bNext.textContent=i===STEPS.length-1?"Finish ✓":"Next →";
+ bPlay.textContent=playing?"⏸ Pause":"▶ Play";bPlay.style.visibility=i===STEPS.length-1?"hidden":"visible"}
+function go(n){
+ n=Math.max(0,Math.min(STEPS.length-1,n));const my=++seq;i=n;settled=0;clearTimeout(timer);
+ pop.classList.remove("on");spot.classList.remove("on");veil.classList.remove("has");clearMarks();bar.style.transition="none";bar.style.width="0";
+ fill();
+ const st=STEPS[n],d=docBox(st);if(d.t>1e8){if(n<STEPS.length-1)go(n+1);return}
+ const vh=innerHeight,mob=innerWidth<700,h=d.b-d.t,ph=pop.offsetHeight,total=h+26+ph;
+ let want=mob?d.t-16:(total<=vh-48?d.t-(vh-total)/2:d.t-24);
+ const _sc=els(st)[0]&&els(st)[0].closest(".scr");if(_sc&&innerWidth>=801)want=dtop(_sc);
+ want=Math.max(0,Math.min(root.scrollHeight-vh,Math.round(want)));
+ const t0=performance.now();let last=-1,still=0;
+ scrollTo({top:want,behavior:reduce?"auto":"smooth"});
+ (function wait(){if(my!==seq||!active)return;
+  const y=scrollY;still=Math.abs(y-last)<.5?still+1:0;last=y;
+  const done=Math.abs(y-want)<2||(still>=6&&performance.now()-t0>250)||performance.now()-t0>2600;
+  if(!done){requestAnimationFrame(wait);return}
+  setTimeout(()=>{if(my!==seq||!active)return;       /* let the cards finish their reveal animation first */
+   settled=1;layout0();spot.classList.add("on");veil.classList.add("has");pop.classList.add("on");addMarks(st);arm()},reduce?60:420)})()}
+function layout0(){const f=raf;cancelAnimationFrame(f);layout()}
+function open(from){if(active)return;
+ if(dv.hidden)document.querySelector('[data-v="d"]').click();
+ active=1;playing=true;root.classList.add("touring");
+ addEventListener("wheel",lock,{passive:false});addEventListener("touchmove",lock,{passive:false});
+ raf=requestAnimationFrame(layout);setTimeout(()=>go(from||0),dv.hidden?150:0)}
+function close(){if(!active)return;active=0;seq++;settled=0;clearTimeout(timer);cancelAnimationFrame(raf);clearMarks();
+ pop.classList.remove("on","up","down");spot.classList.remove("on");veil.classList.remove("has");root.classList.remove("touring");
+ removeEventListener("wheel",lock);removeEventListener("touchmove",lock)}
+function lock(e){e.preventDefault()}   /* while the tour runs, only the tour moves the page: no double scrolling */
+
+pop.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.classList.contains("x"))return close();
+ const a=b.dataset.a;
+ if(a==="prev")go(i-1);
+ else if(a==="next"){if(i>=STEPS.length-1)close();else go(i+1)}
+ else if(a==="play"){playing=!playing;fill();
+  if(playing)arm();else{clearTimeout(timer);const w=getComputedStyle(bar).width;bar.style.transition="none";bar.style.width=w}}});
+addEventListener("keydown",e=>{if(!active)return;
+ const k=e.key;
+ if(k==="Escape"){e.preventDefault();close()}
+ else if(k==="ArrowRight"||k==="PageDown"||k===" "&&!e.target.closest("button")){e.preventDefault();i>=STEPS.length-1?close():go(i+1)}
+ else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();go(i-1)}
+ else if(["ArrowDown","ArrowUp","Home","End"].includes(k))e.preventDefault()});
+let rz,lw=innerWidth;addEventListener("resize",()=>{if(!active||innerWidth===lw)return;lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>go(i),200)});
+
+/* ---- dock buttons ---- */
+let dock=document.getElementById("dock");if(!dock){dock=document.createElement("div");dock.id="dock";document.body.append(dock)}
+const mk=(label,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=label;b.onclick=fn;dock.append(b);return b};
+mk("▶ Auto tour",()=>open(0));
+if(root.requestFullscreen)mk("⛶ Full screen",()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen());
+window.__tour={open,close,steps:STEPS};
+})();
+</script>
+<script>
+/* v19: scale each screen so its whole content (title, filters, charts, cards) fits the window */
+(function(){
+const hd=document.querySelector("header"),root=document.documentElement,dv=document.getElementById("dv");let tm;
+function fit(){
+ if(dv.hidden)return;
+ const av=innerHeight-(hd.offsetHeight||60)-64,desk=innerWidth>=801;root.style.setProperty("--av",av+"px");
+ const scr=[...dv.querySelectorAll(".scr")];
+ scr.forEach(sc=>{const fb=sc.firstElementChild;sc.classList.remove("fx");fb.style.transform="";fb.style.width=""});
+ if(desk)scr.forEach(sc=>{const fb=sc.firstElementChild;let h=fb.offsetHeight;if(h<=av)return;
+  let wd=Math.min(1,av/h),sv=wd;
+  for(let k=0;k<4;k++){fb.style.width=(100/wd)+"%";const h2=fb.offsetHeight,nw=Math.min(1,av/h2);sv=Math.min(wd,av/h2);if(Math.abs(nw-wd)<.01)break;wd=nw}
+  if(sv<.6){fb.style.width="";return}
+  fb.style.transform="scale("+sv+")";sc.classList.add("fx")});
+ if(typeof charts==="function"){charts();update()}
+}
+const go=()=>{clearTimeout(tm);tm=setTimeout(fit,120)};
+addEventListener("resize",go);addEventListener("load",go);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+document.querySelector(".vt").addEventListener("click",()=>setTimeout(fit,80));
+go();setTimeout(fit,600);window.__fit=fit;
+})();
+</script>
+</body>
+</html>
