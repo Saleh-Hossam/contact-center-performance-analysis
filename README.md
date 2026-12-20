@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/7642b9ee-4d49-434c-b840-12bf1c0ff0c5
+
 # Contact center performance analysis (simulated data)
 
 **Only about 69 in every 100 calls were answered within 20 seconds. The goal was 80.** This project is my attempt to find where and when that happens, what goes with callers hanging up, and what makes calls long.
