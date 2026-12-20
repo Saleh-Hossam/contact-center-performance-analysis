@@ -52,7 +52,7 @@ Service level = answered within 20 s / calls offered. Abandoned calls count as m
 
 1. Service level is below 80% almost everywhere. It is 66.8% to 70.8% in every hour, 67.7% to 69.9% on every day of the week, and 68.5% to 70.0% in every queue. No single queue, hour or day explains the gap.
 2. 42.7% of the 14,677 queue-slots with calls miss 80/20, and 50.2% of those misses are below 50%. The overall average hides how bad the worst slots are. Slots with severe misses and mild misses both average about 32 calls offered, so volume does not explain the severe ones.
-3. Abandonment is lowest in the middle of the day (5.7% at 11:00 and 14:00). It is 7.2% at 08:00 and rises after 16:00 to 10.1% at 21:00. It is also higher at the weekend (Sunday 7.5%, Monday 5.9%). There is no clear queue effect.
+3. Abandonment is lowest in the middle of the day (5.7% at 11:00 and 14:00). It is 7.2% at 08:00 and rises after 16:00 to 10.1% at 21:00. It is also higher on the quiet days (Saturday 6.9% and Sunday 7.5%, against 5.9% on Monday). There is no clear queue effect.
 4. Tech support has the longest AHT: 532.6 s against 308.9 s for billing, about 72% longer. Talk time is about 82% of that gap. Hold time is about 10 s in every queue.
 5. Billing has the most calls, but tech support uses the most agent time: 43.9% of total handle time from 33.6% of handled calls.
 
@@ -138,10 +138,6 @@ I do not write HTML, CSS or JavaScript. The dashboard code was written by an AI 
 | `02_kpi_table.ipynb` | 3, 4 | Build the 30-minute KPI table and check it against the answer key | `kpi_intervals.csv` |
 | `03_analysis.ipynb` | 5 | Where and when service level is missed, abandonment, handle time | none |
 | `04_charts.ipynb` | 6 | Five charts and small tables for the dashboard | `charts/` |
-
-<!-- Add a screenshot of a notebook here once you have one, for example the KPI check in 02_kpi_table.ipynb:
-![The KPI table check in the second notebook](screenshots/09-notebook-kpi-check.png)
--->
 
 ```
 contact-center-performance-analysis/

@@ -488,7 +488,7 @@ html.scrolling .sim,html.scrolling .bt,html.scrolling .tick div,html.scrolling .
 <li>Abandonment is worst late in the day: 10.1% at 21:00.</li>
 <li>Tech support carries a larger share of handle time than of calls (43.9% of handle time from 33.6% of calls).</li>
 <li>Half of the missed slots are below 50% service level, and volume does not explain them: severe and mild misses both average about 32 calls offered.</li>
-<li>Abandonment is higher at the weekend: Sunday is 7.5%, against 5.9% on Monday.</li>
+<li>Abandonment is higher on the quiet days: Saturday is 6.9% and Sunday 7.5%, against 5.9% on Monday.</li>
 <li>Talk time is about 82% of the tech-support handle-time gap. Hold time is about 10 s in every queue.</li></ul></div>
 <div class="stk"><div class="card"><h3>Observations I could not explain</h3><ul><li>Billing on 5 Jan at 08:30: 3 of 40 calls answered within 20 s (7.5%), 8 abandoned. Pooled over all days, billing at 08:30 is 71.9%, so this was one bad slot.</li><li>1,096 handled calls have no agent ID. They are spread evenly over the six months, so this is not new agents appearing at some date.</li></ul></div>
 <div class="card t"><h3>Theories: untested, not findings</h3><ul>
@@ -509,7 +509,7 @@ html.scrolling .sim,html.scrolling .bt,html.scrolling .tick div,html.scrolling .
 <li>Add a date column to the exports so service level can be tracked by day and by week.</li></ul></div>
 </div></div></div></section>
 <section id="bh"><div class="scr"><div class="fb"><div class="tag">Behind the analysis</div><h2>How this was built</h2>
-<p class="lead">Every number above comes from a notebook I wrote and cross-checked against control totals. The code, the README and the data dictionary are public so you can follow each step and re-run it.</p>
+<p class="lead">Every number above comes from my notebooks and was cross-checked against control totals. The code, the README and the data dictionary are public so you can follow each step and re-run it.</p>
 <div class="pipe"><div><b>01</b>Clean<small>calls_clean, agents_clean</small></div><div><b>02</b>Interval KPI table<small>14,700 rows, checked against control totals</small></div><div><b>03</b>Analyse<small>where, when, why</small></div><div><b>04</b>Charts<small>10 chart files</small></div></div>
 <p class="cap">After each notebook I check one number: 388,529 clean calls, 14,700 interval rows at 68.89% service level, and 10 files in the charts folder.</p>
 <div class="cta"><a class="btn" href="https://github.com/Saleh-Hossam/contact-center-performance-analysis" target="_blank" rel="noopener">Open the notebooks on GitHub</a><a class="btn ghost" href="https://saleh-hossam.github.io" target="_blank" rel="noopener">More projects</a></div>
