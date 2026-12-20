@@ -1,6 +1,10 @@
 # Contact center performance analysis (simulated data)
 
-**Live dashboard:** https://saleh-hossam.github.io/contact-center-performance-analysis/
+**Only about 69 in every 100 calls were answered within 20 seconds. The goal was 80.** This project is my attempt to find where and when that happens, what goes with callers hanging up, and what makes calls long.
+
+**[Open the live dashboard](https://saleh-hossam.github.io/contact-center-performance-analysis/)** &nbsp;·&nbsp; [What I found](#what-i-found) &nbsp;·&nbsp; [The notebooks](#how-the-project-is-organized)
+
+![The dashboard opening screen: service level at 68.89% against an 80% target, three key findings and the main numbers](screenshots/01-hero-desktop-dark.png)
 
 I analyzed a **simulated** contact center dataset to find where and when the 80/20 service level is missed, what goes with higher abandonment, and what drives handle time. The data imitates raw call-level exports from a system like Cisco UCCX. It is not real, and it contains no real company, customer or agent information.
 
@@ -63,7 +67,11 @@ Service level = answered within 20 s / calls offered. Abandoned calls count as m
 - Billing on 5 Jan at 08:30: 3 of 40 calls answered within 20 s (7.5%), 8 abandoned, ASA about 196 s. Billing at 08:30 pooled over all days is 71.9%, so this was a single bad slot.
 - 1,096 handled calls have no agent ID. They are spread evenly over the six months, so they are not new agents appearing at some date.
 
-## What I would want to do next
+![Service level by hour against the 80% target, and the gap to target in percentage points](screenshots/02-service-level.png)
+
+![Handle time by queue, split into talk, hold and after-call work](screenshots/03-handle-time.png)
+
+## What I would do next
 
 These are ideas, not findings.
 
@@ -83,18 +91,38 @@ These are ideas, not findings.
 - I did not do a per-agent analysis.
 - Hourly and half-hour numbers are different grains. For example, abandonment is 10.1% at the hour 21:00 and up to 10.6% in single half-hour slots. Both are correct.
 
+![The "What is known, what is not" section: findings, observations I could not explain, and untested theories, kept apart](screenshots/07-findings.png)
+
 ## The dashboard
 
-The dashboard is a single file, `index.html`. It opens in any browser with no install, and the chart tables are embedded in it. It shows:
+The dashboard is a single file, `index.html`. It opens in any browser with no install, and the chart tables are embedded in it. You can [open it live](https://saleh-hossam.github.io/contact-center-performance-analysis/) or download the file and double-click it.
 
 - Service level by hour, and the gap to the 80% target.
 - Queue-slots that meet or miss 80/20.
 - Service level and abandonment by queue and by hour, and by day of the week.
 - Handle time by queue, and share of calls versus share of handle time.
 - My findings, theories and limits, kept apart.
+- A **Guided tour** button that walks through the main findings step by step.
 - Filters for the hour window and the queue, a Data tables tab with CSV export, and a light and dark mode.
+- An Effects button that turns the animations off on slower devices.
 
 It has no date filter, because the small tables behind the charts have no date column.
+
+It works on phones too:
+
+<p>
+  <img src="screenshots/04-mobile-hero.png" alt="The dashboard opening screen on a phone" width="260">
+  &nbsp;&nbsp;
+  <img src="screenshots/05-mobile-service-level.png" alt="The service level chart on a phone" width="260">
+</p>
+
+The Data tables tab shows the small tables behind every chart, and each one can be exported as a CSV:
+
+![The Data tables tab, with the tables behind each chart and an Export button](screenshots/08-data-tables.png)
+
+There is also a light mode:
+
+![The dashboard opening screen in light mode](screenshots/06-light-theme.png)
 
 ## How I built this
 
@@ -111,11 +139,16 @@ I do not write HTML, CSS or JavaScript. The dashboard code was written by an AI 
 | `03_analysis.ipynb` | 5 | Where and when service level is missed, abandonment, handle time | none |
 | `04_charts.ipynb` | 6 | Five charts and small tables for the dashboard | `charts/` |
 
+<!-- Add a screenshot of a notebook here once you have one, for example the KPI check in 02_kpi_table.ipynb:
+![The KPI table check in the second notebook](screenshots/09-notebook-kpi-check.png)
+-->
+
 ```
 contact-center-performance-analysis/
   README.md
   requirements.txt
   index.html                      the dashboard
+  og-image.png                    the preview image used when the link is shared
   01_cleaning.ipynb
   02_kpi_table.ipynb
   03_analysis.ipynb
@@ -126,6 +159,7 @@ contact-center-performance-analysis/
     data_dictionary.md
     assumptions_and_decisions.md
   charts/                         5 small tables used by the dashboard
+  screenshots/                    the images in this README
 ```
 
 The cleaned files (`calls_clean.csv`, `agents_clean.csv`), `kpi_intervals.csv` and the chart HTML files are not in the repo. The notebooks create them when you run them.

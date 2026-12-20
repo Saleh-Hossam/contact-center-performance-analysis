@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="author" content="Saleh Hossam"><meta name="description" content="An interactive analysis of a simulated call center: service level, abandonment and handle time. Designed and analysed by Saleh Hossam. Simulated data only."><meta property="og:title" content="Contact Center Performance Dashboard: simulated data, analysed"><meta property="og:description" content="Service level, abandonment and handle time, with the notebooks behind them. Simulated data."><meta name="theme-color" content="#04070f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304070f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%234de1ff' stroke-width='3'/%3E%3C/svg%3E"><title>Contact Center Performance Dashboard (Simulated Data)</title>
+<meta name="author" content="Saleh Hossam"><meta name="description" content="Only 69 in 100 calls were answered within 20 seconds, against a goal of 80. An interactive Python analysis of a simulated call center, with the notebooks behind it. Simulated data."><meta property="og:title" content="Why only 69 in 100 calls get answered on time: a contact center dashboard"><meta property="og:description" content="Service level, hang-ups and handle time on simulated call center data, built in Python with the notebooks behind every number."><meta name="theme-color" content="#04070f">
+<link rel="canonical" href="https://saleh-hossam.github.io/contact-center-performance-analysis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Saleh Hossam">
+<meta property="og:url" content="https://saleh-hossam.github.io/contact-center-performance-analysis/">
+<meta property="og:image" content="https://saleh-hossam.github.io/contact-center-performance-analysis/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Contact center performance dashboard: service level gauge at 68.89% against an 80% target">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://saleh-hossam.github.io/contact-center-performance-analysis/og-image.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304070f'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%234de1ff' stroke-width='3'/%3E%3C/svg%3E"><title>Contact Center Performance Dashboard (Simulated Data)</title>
 <style>
 :root{--bg:#04070f;--pn:rgba(9,19,35,.72);--ln:#16324a;--cy:#4de1ff;--am:#ffb347;--rd:#ff5d73;--gn:#5dffb0;--tx:#d6e6f5;--mu:#7e97ad;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -12,7 +22,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#0b2038 0,var(--bg) 60%) fix
 #bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(77,225,255,.035) 0 1px,transparent 1px 3px);z-index:50}
 #prog{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--cy),var(--am));z-index:60;box-shadow:0 0 10px var(--cy)}
-header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:18px;padding:12px 24px;background:rgba(4,7,15,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:18px;padding:12px 24px;background:rgba(4,7,15,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 header b{color:var(--cy)}
 .sim{border:1px solid var(--am);color:var(--am);padding:2px 8px;border-radius:3px;animation:bl 2.4s infinite}
 @keyframes bl{50%{opacity:.45}}
@@ -21,7 +31,7 @@ nav a{color:var(--mu);text-decoration:none}nav a:hover{color:var(--cy)}
 main{max-width:1060px;margin:0 auto;padding:0 20px 60px}
 section{padding:70px 0 10px;opacity:0;transform:translateY(24px);transition:.8s}
 section.in{opacity:1;transform:none}
-.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding-top:90px}
+.hero{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding-top:90px}
 .tag{font:12px var(--mono);letter-spacing:.2em;color:var(--cy);text-transform:uppercase}
 h1{font-size:clamp(34px,5.4vw,60px);line-height:1.05;margin:10px 0 16px;font-weight:700;letter-spacing:-.02em}
 h1 span{color:var(--cy);text-shadow:0 0 24px rgba(77,225,255,.5)}
@@ -71,7 +81,7 @@ footer{border-top:1px solid var(--ln);padding:26px 20px;text-align:center;font:1
 select{background:#06101e;color:var(--tx);border:1px solid var(--ln);font:12px var(--mono);padding:5px 8px;border-radius:6px}
 .hl{font:11px var(--mono);color:var(--mu);letter-spacing:.1em;text-transform:uppercase;align-self:center}
 .vt{display:flex;gap:6px;margin-left:16px}.vt .chip{padding:4px 12px;font-size:11px}
-.sig{position:fixed;left:16px;bottom:10px;z-index:45;font:10px var(--mono);letter-spacing:.16em;color:var(--mu);opacity:.7;text-transform:uppercase;pointer-events:none}
+.sig{position:fixed;left:16px;bottom:10px;z-index:45;font:10px var(--mono);letter-spacing:.16em;color:var(--mu);opacity:1;text-transform:uppercase;pointer-events:none}
 .by{font:12px var(--mono);color:var(--cy);letter-spacing:.14em;margin-top:14px;text-transform:uppercase}
 .tw{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font:12px var(--mono)}
 th,td{padding:6px 12px;border-bottom:1px solid var(--ln);text-align:right}th{color:var(--cy);font-weight:600}th:first-child,td:first-child{text-align:left}
@@ -112,7 +122,7 @@ html,body{overflow-x:clip}.two>*,.sm>*,.hero>*{min-width:0}
 html{background:var(--sky2);scroll-padding-top:calc(var(--hh,60px) + 10px)}
 body,[data-theme=light] body{background:radial-gradient(120% 80% at 50% 0,var(--sky1),var(--sky2) 70%) fixed}
 #bg,[data-theme=light] #bg{display:block}
-header{background:color-mix(in srgb,var(--pn) 78%,transparent);backdrop-filter:blur(14px);padding-top:calc(10px + env(safe-area-inset-top,0px))}
+header{background:color-mix(in srgb,var(--pn) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:calc(10px + env(safe-area-inset-top,0px))}
 main{max-width:1180px;padding-inline:clamp(12px,3vw,28px)}
 section{transform:translateY(40px) scale(.985);filter:blur(6px);transition:1s cubic-bezier(.2,.8,.2,1)}section.in{filter:none}
 .hero{min-height:100svh;padding-top:calc(var(--hh,60px) + 24px)}
@@ -158,8 +168,8 @@ background:linear-gradient(90deg,transparent,rgba(94,255,176,.55) 48%,rgba(190,2
 @keyframes blade{from{transform:rotate(24deg) translateX(-8vw)}to{transform:rotate(34deg) translateX(6vw)}}
 :root[data-theme=light] #blade{opacity:.5;mix-blend-mode:multiply}
 .card,.k{backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid color-mix(in srgb,var(--cy) 22%,transparent);box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 40px color-mix(in srgb,var(--gn) 5%,transparent)}
-.card::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gn),transparent);opacity:.7;animation:scan 7s linear infinite}
-.card:nth-of-type(2n)::before{animation-delay:-3s}@keyframes scan{0%{top:0}100%{top:100%}}
+.card::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gn),transparent) 0 0/100% 2px no-repeat;opacity:.7;animation:scan 7s linear infinite;will-change:transform}
+.card:nth-of-type(2n)::before{animation-delay:-3s}@keyframes scan{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(0,100%,0)}}
 
 .tick{overflow:hidden;white-space:nowrap;border-top:1px solid var(--ln);margin:8px calc(-1 * clamp(12px,3vw,28px)) 0;font:600 11px/26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .tick div{display:inline-block;animation:mq 38s linear infinite}.tick:hover div{animation-play-state:paused}
@@ -183,7 +193,7 @@ section{filter:none!important;transition:opacity .8s,transform .8s cubic-bezier(
 .calc i{display:block;width:min(220px,60vw);height:3px;border-radius:3px;background:var(--trk);overflow:hidden}
 .calc i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--gn));box-shadow:0 0 12px var(--cy)}
 
-#bg,#fx,#blade{display:none!important}
+#fx,#blade{display:none!important}
 html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:56px 56px;opacity:.16;-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0,#000,transparent);mask-image:radial-gradient(ellipse 90% 70% at 50% 0,#000,transparent)}
 #rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;gap:2px}
 #rail button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 4px;font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
@@ -348,7 +358,7 @@ html.lite section,html.lite .rv.show{animation:none!important}
 html.lite .sim,html.lite .bt,html.lite .tick div,html.lite .tick u,html.lite .gauge::before,html.lite .k::after,html.lite .card::before,html.lite h1 span,html.lite #tr-spot::after,html.lite .tr-mark i,html.lite #tr-pop #tr-arr{animation:none!important}
 html.lite::after,html.lite #bg,html.lite #fx,html.lite #blade{display:none!important}
 html.lite2 *,html.lite2 *::before,html.lite2 *::after{animation:none!important;transition:none!important;box-shadow:none!important}
-#litebtn{position:fixed;left:12px;bottom:44px;z-index:90;font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:7px 11px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--cy);cursor:pointer;opacity:.85}
+#litebtn{position:fixed;left:12px;bottom:44px;z-index:90;font:600 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:7px 11px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--cy);cursor:pointer;opacity:1}
 #litebtn:hover{opacity:1}
 </style>
 <script>
@@ -371,17 +381,48 @@ if(v==null&&!on){var n=0,t0=0,last=0,worst=0;(function f(t){if(!t0)t0=t;if(last)
 if(t-t0<2500)requestAnimationFrame(f);else if(n/((t-t0)/1000)<30||worst>n*.4)set(1,false)})(performance.now())}});
 })();
 </script>
+<style id="fit2">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button.btn{font:700 12px var(--mono);border:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+button.btn.ghost{border:1px solid var(--cy)}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:6px 0 4px}
+.glance>div{border:1px solid color-mix(in srgb,var(--cy) 28%,transparent);background:color-mix(in srgb,var(--cy) 6%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.glance b{display:block;color:var(--cy);font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.stack{margin:10px 0 0;font:600 12px var(--mono);letter-spacing:.06em;opacity:.8}
+
+/* charts and cards use the full window on large screens; phones and tablets are unchanged */
+@media(min-width:801px){main{max-width:min(1640px,100%);padding-inline:clamp(20px,3.2vw,56px)}
+.cap{max-width:none}.pair{gap:clamp(16px,1.6vw,28px)}
+#c2{max-width:clamp(232px,20vw,330px)}.sm{grid-template-columns:clamp(240px,22vw,340px) 1fr}
+.scr svg{max-height:calc(var(--av,600px)*.55)}}
+/* very small phones: keep charts edge-to-edge inside the card */
+@media(max-width:420px){.card{padding:12px}}
+
+/* ===== live background: slow drifting colour glows + a soft light sweep, GPU-composited (transform only) ===== */
+#live{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#live .lb{position:absolute;display:block;border-radius:50%;width:62vmax;height:62vmax;opacity:var(--lo,1);will-change:transform;backface-visibility:hidden}
+#live .b1{left:-10vmax;top:-14vmax;width:70vmax;height:70vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--cy) 24%,transparent),color-mix(in srgb,var(--gn) 6%,transparent) 60%,transparent);animation:lb1 46s ease-in-out infinite alternate}
+:root[data-theme=light]{--lo:.8}
+@keyframes lb1{to{transform:translate3d(34vw,22vh,0) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#live .lb{animation:none}}
+html.lite #live{display:none!important}
+@media(max-width:700px){#live .b1{width:100vmax;height:100vmax}}
+/* while the page is scrolling, the endless decorative loops hold still, then resume (entry animations are untouched) */
+html.scrolling .sim,html.scrolling .bt,html.scrolling .tick div,html.scrolling .tick u,html.scrolling .gauge::before,html.scrolling .gauge::after,html.scrolling u,html.scrolling .k::after,html.scrolling .card::before,html.scrolling h1 span,html.scrolling #tr-spot::after,html.scrolling .tr-mark i,html.scrolling #live .lb{animation-play-state:paused}
+</style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><linearGradient id="gcy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cy)"/><stop offset="1" style="stop-color:var(--cy);stop-opacity:.45"/></linearGradient><linearGradient id="gam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--am)"/><stop offset="1" style="stop-color:var(--am);stop-opacity:.45"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rd)"/><stop offset="1" style="stop-color:var(--rd);stop-opacity:.45"/></linearGradient><linearGradient id="ggn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gn)"/><stop offset="1" style="stop-color:var(--gn);stop-opacity:.45"/></linearGradient></defs></svg><div id="boot"><div class="bt">DASHBOARD</div><pre id="bl"></pre><div class="bb"><i id="bf"></i></div><button id="sk">Skip intro</button></div><div class="sig">Designed by Saleh Hossam</div><div id="prog"></div><div id="tip"></div>
+<canvas id="bg" aria-hidden="true"></canvas><div id="live" aria-hidden="true"><i class="lb b1"></i></div><svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs><linearGradient id="gcy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cy)"/><stop offset="1" style="stop-color:var(--cy);stop-opacity:.45"/></linearGradient><linearGradient id="gam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--am)"/><stop offset="1" style="stop-color:var(--am);stop-opacity:.45"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rd)"/><stop offset="1" style="stop-color:var(--rd);stop-opacity:.45"/></linearGradient><linearGradient id="ggn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gn)"/><stop offset="1" style="stop-color:var(--gn);stop-opacity:.45"/></linearGradient></defs></svg><div id="boot"><div class="bt">DASHBOARD</div><pre id="bl"></pre><div class="bb"><i id="bf"></i></div><button type="button" id="sk">Skip intro</button></div><aside class="sig" aria-label="Author credit">Designed by Saleh Hossam</aside><div id="prog"></div><div id="tip"></div>
 <header><b>Performance Dashboard</b><span class="sim">Simulated data</span>
-<nav><a href="#dq">Data</a><a href="#sl">Service level</a><a href="#sm">Slots</a><a href="#qs">Queues</a><a href="#ab">Abandonment</a><a href="#aht">Handle time</a><a href="#sh">Workload</a><a href="#rd">Findings</a><a href="#bh">Notebooks</a></nav><div class="vt"><button class="chip on" data-v="d">Dashboard</button><button class="chip" data-v="t">Data tables</button><button class="chip" id="th"></button></div></header>
-<main id="dv">
+<nav><a href="#dq">Data</a><a href="#sl">Service level</a><a href="#sm">Slots</a><a href="#qs">Queues</a><a href="#ab">Abandonment</a><a href="#aht">Handle time</a><a href="#sh">Workload</a><a href="#rd">Findings</a><a href="#bh">Notebooks</a></nav><div class="vt"><button type="button" class="chip on" data-v="d">Dashboard</button><button type="button" class="chip" data-v="t">Data tables</button><button type="button" class="chip" id="th"></button></div></header>
+<main id="dv" aria-label="Dashboard">
 <section class="hero in">
 <div>
 <div class="tag">Overall status: below target</div>
 <h1>Contact center <span>performance dashboard</span></h1>
-<p class="lead">A self-directed practice project: I am working through a simulated call center the way a BI analyst reads one on a normal working day. The data imitates raw Cisco UCCX exports, so no real company, customer or agent is in here. The short version: about 69 in every 100 calls meet the service target, and the goal is 80.</p><p class="by">Designed and analysed by Saleh Hossam</p><div class="cta"><a class="btn" href="#sl">Explore the data</a><a class="btn ghost" href="#bh">See the notebooks</a></div>
+<p class="lead">Only about 69 in every 100 calls were answered within 20 seconds. The goal is 80. This practice project reads a simulated call center the way a BI analyst would on a normal working day: where does it miss, and why? The data imitates raw Cisco UCCX exports, so no real company, customer or agent is in it.</p><p class="by">Designed and analysed by Saleh Hossam</p><div class="cta"><button class="btn" id="tourgo" type="button" hidden>&#9654; Guided tour</button><a class="btn" href="#sl">Explore the data</a><a class="btn ghost" href="https://github.com/Saleh-Hossam/contact-center-performance-analysis" target="_blank" rel="noopener">View code on GitHub</a><a class="btn ghost" href="#bh">See the notebooks</a></div>
+<div class="glance"><div><b>No single bad hour</b>Every hour sits between 66.8% and 70.8%. None reaches the 80% target.</div><div><b>Hang-ups rise late</b>Abandonment climbs from 5.7% at 11:00 to 10.1% at 21:00.</div><div><b>Tech support is slowest</b>Calls average 532.6 s, against 308.9 s for billing.</div></div>
+<p class="stack">Python &middot; pandas &middot; NumPy &middot; plain HTML, CSS and JavaScript</p>
 <div class="kpis">
 <div class="k"><small>Offered</small><b>388,529</b></div>
 <div class="k"><small>Handled</small><b>363,962</b></div>
@@ -399,45 +440,45 @@ if(t-t0<2500)requestAnimationFrame(f);else if(n/((t-t0)/1000)<30||worst>n*.4)set
 <div class="dqg"><div class="card fl"><div class="fh"><span class="tg2">CALLS</span><code>call_detail.csv</code></div>
 <div class="flow"><div><small>RAW ROWS</small><b>391,679</b></div><span class="ar">→</span><div><small>CLEAN ROWS</small><b class="gr">388,529</b></div><div class="kp"><b>99.20%</b><small>kept</small></div></div>
 <div class="kbar" data-tip="<b>99.20% of rows kept</b><br>3,150 of 391,679 removed"><i style="width:99.20%"></i><u></u></div>
-<h4>Where the 3,150 removed rows went</h4><svg viewBox="0 0 400 30" role="img"><rect class="hb" x="0.0" y="3" width="146.6" height="24" rx="6" fill="var(--cy)" data-tip="<b>Exact duplicates</b><br>1,172 rows removed (37.2% of the removed)<br>Every repeat was a perfect copy, so safe to drop"/><rect class="hb" x="149.6" y="3" width="5.0" height="24" rx="6" fill="var(--am)" data-tip="<b>Reversed timestamps</b><br>25 rows removed (0.8% of the removed)<br>If the end time is wrong, the start time cannot be trusted"/><rect class="hb" x="157.6" y="3" width="244.3" height="24" rx="6" fill="var(--rd)" data-tip="<b>Blank queue time</b><br>1,953 rows removed (62.0% of the removed)<br>A missing wait time would distort service level"/></svg><ul class="dl"><li><i style="background:var(--cy)"></i><span>Exact duplicates</span><b>1,172</b><em>37.2%</em></li><li><i style="background:var(--am)"></i><span>Reversed timestamps</span><b>25</b><em>0.8%</em></li><li><i style="background:var(--rd)"></i><span>Blank queue time</span><b>1,953</b><em>62.0%</em></li></ul><p class="cap">Click a segment for the reason.</p></div><div class="card fl"><div class="fh"><span class="tg2">AGENTS</span><code>agent_connection_detail.csv</code></div>
+<h4 aria-level="3">Where the 3,150 removed rows went</h4><svg viewBox="0 0 400 30" role="img" aria-label="Where the 3,150 removed rows went: exact duplicates 1,172 (37.2%), reversed timestamps 25 (0.8%), blank queue time 1,953 (62.0%)."><rect class="hb" x="0.0" y="3" width="146.6" height="24" rx="6" fill="var(--cy)" data-tip="<b>Exact duplicates</b><br>1,172 rows removed (37.2% of the removed)<br>Every repeat was a perfect copy, so safe to drop"/><rect class="hb" x="149.6" y="3" width="5.0" height="24" rx="6" fill="var(--am)" data-tip="<b>Reversed timestamps</b><br>25 rows removed (0.8% of the removed)<br>If the end time is wrong, the start time cannot be trusted"/><rect class="hb" x="157.6" y="3" width="244.3" height="24" rx="6" fill="var(--rd)" data-tip="<b>Blank queue time</b><br>1,953 rows removed (62.0% of the removed)<br>A missing wait time would distort service level"/></svg><ul class="dl"><li><i style="background:var(--cy)"></i><span>Exact duplicates</span><b>1,172</b><em>37.2%</em></li><li><i style="background:var(--am)"></i><span>Reversed timestamps</span><b>25</b><em>0.8%</em></li><li><i style="background:var(--rd)"></i><span>Blank queue time</span><b>1,953</b><em>62.0%</em></li></ul><p class="cap">Click a segment for the reason.</p></div><div class="card fl"><div class="fh"><span class="tg2">AGENTS</span><code>agent_connection_detail.csv</code></div>
 <div class="flow"><div><small>RAW ROWS</small><b>365,837</b></div><span class="ar">→</span><div><small>CLEAN ROWS</small><b class="gr">363,232</b></div><div class="kp"><b>99.29%</b><small>kept</small></div></div>
 <div class="kbar" data-tip="<b>99.29% of rows kept</b><br>2,605 of 365,837 removed"><i style="width:99.29%"></i><u></u></div>
-<h4>Where the 2,605 removed rows went</h4><svg viewBox="0 0 400 30" role="img"><rect class="hb" x="0.0" y="3" width="111.3" height="24" rx="6" fill="var(--cy)" data-tip="<b>Exact duplicates</b><br>730 rows removed (28.0% of the removed)<br>One agent row per handled call, so repeats are copies"/><rect class="hb" x="114.3" y="3" width="285.7" height="24" rx="6" fill="var(--am)" data-tip="<b>Orphan agent rows</b><br>1,875 rows removed (72.0% of the removed)<br>All belong to calls I had already removed, so no queue to attach them to"/></svg><ul class="dl"><li><i style="background:var(--cy)"></i><span>Exact duplicates</span><b>730</b><em>28.0%</em></li><li><i style="background:var(--am)"></i><span>Orphan agent rows</span><b>1,875</b><em>72.0%</em></li></ul><p class="cap">Click a segment for the reason.</p></div></div>
+<h4 aria-level="3">Where the 2,605 removed rows went</h4><svg viewBox="0 0 400 30" role="img" aria-label="Where the 2,605 removed rows went: exact duplicates 730 (28.0%), orphan agent rows 1,875 (72.0%)."><rect class="hb" x="0.0" y="3" width="111.3" height="24" rx="6" fill="var(--cy)" data-tip="<b>Exact duplicates</b><br>730 rows removed (28.0% of the removed)<br>One agent row per handled call, so repeats are copies"/><rect class="hb" x="114.3" y="3" width="285.7" height="24" rx="6" fill="var(--am)" data-tip="<b>Orphan agent rows</b><br>1,875 rows removed (72.0% of the removed)<br>All belong to calls I had already removed, so no queue to attach them to"/></svg><ul class="dl"><li><i style="background:var(--cy)"></i><span>Exact duplicates</span><b>730</b><em>28.0%</em></li><li><i style="background:var(--am)"></i><span>Orphan agent rows</span><b>1,875</b><em>72.0%</em></li></ul><p class="cap">Click a segment for the reason.</p></div></div>
 </div></div><div class="scr"><div class="fb"><h3 class="sub">Six judgment calls, and why</h3><div class="key"><span class="d1"></span>Dropped<span class="d2"></span>Kept<span class="d3"></span>Set to missing</div><div class="dqg3"><div class="card jc drop"><span class="pill">Dropped</span><div class="jn"><b>1,953</b><small>calls</small></div><h3>Blank queue time</h3><p class="cap">A blank does not mean “no wait”: fast answers are recorded as numbers, and about 100 blanks were abandoned calls. Filling with 0 would flatter service level. The blanks looked random across queues, so I dropped them (0.5%).</p></div><div class="card jc keep"><span class="pill">Kept</span><div class="jn"><b>1,451</b><small>calls</small></div><h3>The 900 s wait</h3><p class="cap">Looks like a system cap, but every one is a missed call for service level. Dropping them would flatter the result. ASA is 24.16 s with them and 23.72 s without, so I call it a lower bound.</p></div><div class="card jc keep"><span class="pill">Kept</span><div class="jn"><b>1,096</b><small>handled calls</small></div><h3>Blank agent ID</h3><p class="cap">Service level, ASA and AHT don’t need the agent ID, so I marked them Unknown instead of deleting real calls. They are spread evenly over six months, so they are not new agents.</p></div><div class="card jc null"><span class="pill">Set to missing</span><div class="jn"><b>12</b><small>values</small></div><h3>The 86,400 s talk time</h3><p class="cap">Exactly one day in seconds, not a real call. The calls stay for service level and ASA; only the bad talk time is left out of AHT.</p></div><div class="card jc drop"><span class="pill">Dropped</span><div class="jn"><b>25</b><small>calls</small></div><h3>Reversed timestamps</h3><p class="cap">The start time decides the 30-minute interval, and if the end is wrong the start cannot be trusted. The cost is 0.006% of the data.</p></div><div class="card jc drop"><span class="pill">Dropped</span><div class="jn"><b>1,875</b><small>agent rows</small></div><h3>Orphan agent rows</h3><p class="cap">I tested my guess: every one of them belongs to a call I had already removed. They cannot be tied to a queue, so no KPI can use them.</p></div></div></div></div></section>
 <section id="sl"><div class="scr"><div class="fb"><h2>Service level by hour</h2>
-<div class="chips" id="hw"><span class="hl">Hour window</span><select id="ha"></select><span class="hl">to</span><select id="hb"></select><button class="chip" data-w="8,21">Full day</button><button class="chip" data-w="8,11">Morning</button><button class="chip" data-w="12,16">Midday</button><button class="chip" data-w="17,21">Evening</button><span class="hl">Order</span><select id="so"><option value="h">By hour</option><option value="w">Worst first</option></select></div><div class="ro" id="ws"></div><div class="cap">Filters change the hourly charts. Headline numbers and written findings cover the full day.</div>
+<div class="chips" id="hw"><span class="hl">Hour window</span><select id="ha" aria-label="Start hour"></select><span class="hl">to</span><select id="hb" aria-label="End hour"></select><button type="button" class="chip" data-w="8,21">Full day</button><button type="button" class="chip" data-w="8,11">Morning</button><button type="button" class="chip" data-w="12,16">Midday</button><button type="button" class="chip" data-w="17,21">Evening</button><span class="hl">Order</span><select id="so" aria-label="Sort order"><option value="h">By hour</option><option value="w">Worst first</option></select></div><div class="ro" id="ws"></div><div class="cap">Filters change the hourly charts. Headline numbers and written findings cover the full day.</div>
 <div class="pair"><div class="card"><div class="tag">Service level by hour, against the 80% target</div><div id="c1"></div>
 <p class="cap">There’s no single bad hour to blame. Service level moves only between 66.8% and 70.8% and never touches 80%, so callers get much the same experience morning or evening.</p></div>
 <div class="card"><div class="tag">Gap to the 80% target, in percentage points</div><div id="c6"></div><p class="cap">Even the best hour, 20:00, is 9.2 points short. The hardest is 10:00, at 13.2 points.</p></div></div></div></div></section>
 
-<section id="sm"><div class="scr"><div class="fb"><h2>Queue-slots that meet or miss 80/20</h2>
+<section id="sm"><div class="scr"><div class="fb"><h2>How often a half-hour slot misses 80/20</h2>
 <div class="card sm"><svg id="c2" viewBox="0 0 200 200"></svg>
 <div><div class="ro"><span>Slots<br><b>14,677</b></span><span>Miss 80/20<br><b>42.7%</b></span><span>Misses below 50%<br><b>50.2%</b></span></div>
-<p class="cap">More than four in ten queue-slots miss 80/20. What worries me more: half of those misses fall below 50% service level, so they aren’t near misses.</p></div></div></div></div></section>
+<p class="cap">More than four in ten queue-slots miss 80/20. What worries me more is that half of those misses fall below 50% service level, so they are not near misses.</p></div></div></div></div></section>
 
-<section id="qs"><div class="scr"><div class="fb"><div class="tag">Charts 06 and 07</div><h2>Service level by queue, and what happened to offered calls</h2>
+<section id="qs"><div class="scr"><div class="fb"><div class="tag">Charts 06 and 07</div><h2>Three queues, one shared problem</h2>
 <div class="two"><div class="card"><div id="c7"></div><p class="cap">Sales does a little better (70.0%), but billing (68.5%) and tech support (68.6%) are right behind. This isn’t one team’s problem.</p></div>
 <div class="card"><div id="c8"></div><p class="cap">24,567 callers hung up before reaching anyone. That’s 6.3% of the 388,529 calls offered.</p></div></div></div></div></section>
-<section id="ab"><div class="scr"><div class="fb"><h2>Abandonment rate by hour</h2>
+<section id="ab"><div class="scr"><div class="fb"><h2>When callers give up</h2>
 <div class="pair"><div class="card"><div id="c3"></div>
-<p class="cap">Callers are most patient around 11:00 and 14:00 (5.7% abandon). After that evening creeps up, and by 21:00 it reaches 10.1%, about 1.8 times the 11:00 rate.</p></div>
+<p class="cap">Callers are most patient around 11:00 and 14:00, when 5.7% hang up. Then it creeps up: by 21:00 it is 10.1%, about 1.8 times the 11:00 rate.</p></div>
 <div class="card"><h3>Do hang-ups drop when service gets better?</h3><div id="c9"></div><p class="cap">Each dot is one hour of the day. Further right means more calls answered in time, and higher up means more callers hanging up. Blue dots are daytime, red dots are 18:00 onwards. The red ones sit higher, so evenings lose more callers, even at 20:00 when service is at its best. The reason isn’t proven yet.</p></div></div></div></div></section>
 
 <section id="dw"><div class="scr"><div class="fb"><div class="tag">Day of the week</div><h2>Busy days and quiet days</h2>
 <p class="lead">Monday brings 72,458 calls and Sunday 31,157, more than twice as many. Service level barely notices: it stays between 67.7% and 69.9% every day. Abandonment moves the other way, and the quiet days are the worst, at 7.5% on Sunday against 5.9% on Monday.</p>
-<div class="card"><div class="dayg"><div><h3>Calls offered</h3><svg viewBox="0 0 360 196" role="img"><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><rect class="bar" x="15.1" y="39.6" width="32.4" height="130.4" rx="5" fill="var(--cy)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>72,458 calls offered"/><text class="vl" x="31.3" y="33.6" text-anchor="middle">72.5k</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="57.7" width="32.4" height="112.3" rx="5" fill="var(--cy)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>62,406 calls offered"/><text class="vl" x="81.9" y="51.7" text-anchor="middle">62.4k</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="57.7" width="32.4" height="112.3" rx="5" fill="var(--cy)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>62,369 calls offered"/><text class="vl" x="132.4" y="51.7" text-anchor="middle">62.4k</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="57.4" width="32.4" height="112.6" rx="5" fill="var(--cy)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>62,542 calls offered"/><text class="vl" x="183.0" y="51.4" text-anchor="middle">62.5k</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="62.5" width="32.4" height="107.5" rx="5" fill="var(--cy)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>59,732 calls offered"/><text class="vl" x="233.6" y="56.5" text-anchor="middle">59.7k</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="101.8" width="32.4" height="68.2" rx="5" fill="var(--cy)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>37,865 calls offered"/><text class="vl" x="284.1" y="95.8" text-anchor="middle">37.9k</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="113.9" width="32.4" height="56.1" rx="5" fill="var(--cy)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>31,157 calls offered"/><text class="vl" x="334.7" y="107.9" text-anchor="middle">31.2k</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div><div><h3>Service level (20 s)</h3><svg viewBox="0 0 360 196" role="img"><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><line x1="6" x2="360" y1="54.8" y2="54.8" stroke="var(--am)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="360" y="49.8" text-anchor="end" style="fill:var(--am)">target 80%</text><rect class="bar" x="15.1" y="72.6" width="32.4" height="97.4" rx="5" fill="var(--gn)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>Service level: 67.67%<br>Target: 80%"/><text class="vl" x="31.3" y="66.6" text-anchor="middle">67.7%</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="70.1" width="32.4" height="99.9" rx="5" fill="var(--gn)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>Service level: 69.36%<br>Target: 80%"/><text class="vl" x="81.9" y="64.1" text-anchor="middle">69.4%</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="70.1" width="32.4" height="99.9" rx="5" fill="var(--gn)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>Service level: 69.35%<br>Target: 80%"/><text class="vl" x="132.4" y="64.1" text-anchor="middle">69.4%</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="71.3" width="32.4" height="98.7" rx="5" fill="var(--gn)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>Service level: 68.57%<br>Target: 80%"/><text class="vl" x="183.0" y="65.3" text-anchor="middle">68.6%</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="70.7" width="32.4" height="99.3" rx="5" fill="var(--gn)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>Service level: 68.98%<br>Target: 80%"/><text class="vl" x="233.6" y="64.7" text-anchor="middle">69.0%</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="70.3" width="32.4" height="99.7" rx="5" fill="var(--gn)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>Service level: 69.23%<br>Target: 80%"/><text class="vl" x="284.1" y="64.3" text-anchor="middle">69.2%</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="69.3" width="32.4" height="100.7" rx="5" fill="var(--gn)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>Service level: 69.90%<br>Target: 80%"/><text class="vl" x="334.7" y="63.3" text-anchor="middle">69.9%</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div><div><h3>Abandonment rate</h3><svg viewBox="0 0 360 196" role="img"><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><rect class="bar" x="15.1" y="84.8" width="32.4" height="85.2" rx="5" fill="var(--rd)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>Abandonment: 5.92%"/><text class="vl" x="31.3" y="78.8" text-anchor="middle">5.9%</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="84.1" width="32.4" height="85.9" rx="5" fill="var(--rd)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>Abandonment: 5.96%"/><text class="vl" x="81.9" y="78.1" text-anchor="middle">6.0%</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="78.9" width="32.4" height="91.1" rx="5" fill="var(--rd)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>Abandonment: 6.33%"/><text class="vl" x="132.4" y="72.9" text-anchor="middle">6.3%</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="79.2" width="32.4" height="90.8" rx="5" fill="var(--rd)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>Abandonment: 6.31%"/><text class="vl" x="183.0" y="73.2" text-anchor="middle">6.3%</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="80.6" width="32.4" height="89.4" rx="5" fill="var(--rd)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>Abandonment: 6.21%"/><text class="vl" x="233.6" y="74.6" text-anchor="middle">6.2%</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="70.6" width="32.4" height="99.4" rx="5" fill="var(--rd)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>Abandonment: 6.91%"/><text class="vl" x="284.1" y="64.6" text-anchor="middle">6.9%</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="61.6" width="32.4" height="108.4" rx="5" fill="var(--rd)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>Abandonment: 7.53%"/><text class="vl" x="334.7" y="55.6" text-anchor="middle">7.5%</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div></div>
+<div class="card"><div class="dayg"><div><h3>Calls offered</h3><svg viewBox="0 0 360 196" role="img" aria-label="Calls offered by day of week, from Monday to Sunday: 72,458; 62,406; 62,369; 62,542; 59,732; 37,865; 31,157."><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><rect class="bar" x="15.1" y="39.6" width="32.4" height="130.4" rx="5" fill="var(--cy)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>72,458 calls offered"/><text class="vl" x="31.3" y="33.6" text-anchor="middle">72.5k</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="57.7" width="32.4" height="112.3" rx="5" fill="var(--cy)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>62,406 calls offered"/><text class="vl" x="81.9" y="51.7" text-anchor="middle">62.4k</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="57.7" width="32.4" height="112.3" rx="5" fill="var(--cy)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>62,369 calls offered"/><text class="vl" x="132.4" y="51.7" text-anchor="middle">62.4k</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="57.4" width="32.4" height="112.6" rx="5" fill="var(--cy)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>62,542 calls offered"/><text class="vl" x="183.0" y="51.4" text-anchor="middle">62.5k</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="62.5" width="32.4" height="107.5" rx="5" fill="var(--cy)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>59,732 calls offered"/><text class="vl" x="233.6" y="56.5" text-anchor="middle">59.7k</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="101.8" width="32.4" height="68.2" rx="5" fill="var(--cy)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>37,865 calls offered"/><text class="vl" x="284.1" y="95.8" text-anchor="middle">37.9k</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="113.9" width="32.4" height="56.1" rx="5" fill="var(--cy)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>31,157 calls offered"/><text class="vl" x="334.7" y="107.9" text-anchor="middle">31.2k</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div><div><h3>Service level (20 s)</h3><svg viewBox="0 0 360 196" role="img" aria-label="Service level within 20 seconds by day of week, Monday to Sunday: 67.7%, 69.4%, 69.4%, 68.6%, 69.0%, 69.2%, 69.9%. The target is 80%."><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><line x1="6" x2="360" y1="54.8" y2="54.8" stroke="var(--am)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="360" y="49.8" text-anchor="end" style="fill:var(--am)">target 80%</text><rect class="bar" x="15.1" y="72.6" width="32.4" height="97.4" rx="5" fill="var(--gn)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>Service level: 67.67%<br>Target: 80%"/><text class="vl" x="31.3" y="66.6" text-anchor="middle">67.7%</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="70.1" width="32.4" height="99.9" rx="5" fill="var(--gn)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>Service level: 69.36%<br>Target: 80%"/><text class="vl" x="81.9" y="64.1" text-anchor="middle">69.4%</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="70.1" width="32.4" height="99.9" rx="5" fill="var(--gn)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>Service level: 69.35%<br>Target: 80%"/><text class="vl" x="132.4" y="64.1" text-anchor="middle">69.4%</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="71.3" width="32.4" height="98.7" rx="5" fill="var(--gn)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>Service level: 68.57%<br>Target: 80%"/><text class="vl" x="183.0" y="65.3" text-anchor="middle">68.6%</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="70.7" width="32.4" height="99.3" rx="5" fill="var(--gn)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>Service level: 68.98%<br>Target: 80%"/><text class="vl" x="233.6" y="64.7" text-anchor="middle">69.0%</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="70.3" width="32.4" height="99.7" rx="5" fill="var(--gn)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>Service level: 69.23%<br>Target: 80%"/><text class="vl" x="284.1" y="64.3" text-anchor="middle">69.2%</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="69.3" width="32.4" height="100.7" rx="5" fill="var(--gn)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>Service level: 69.90%<br>Target: 80%"/><text class="vl" x="334.7" y="63.3" text-anchor="middle">69.9%</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div><div><h3>Abandonment rate</h3><svg viewBox="0 0 360 196" role="img" aria-label="Abandonment rate by day of week, Monday to Sunday: 5.9%, 6.0%, 6.3%, 6.3%, 6.2%, 6.9%, 7.5%."><line class="gl" x1="6" x2="360" y1="170" y2="170"/><line class="gl" x1="6" x2="360" y1="134" y2="134"/><line class="gl" x1="6" x2="360" y1="98" y2="98"/><line class="gl" x1="6" x2="360" y1="62" y2="62"/><line class="gl" x1="6" x2="360" y1="26" y2="26"/><rect class="bar" x="15.1" y="84.8" width="32.4" height="85.2" rx="5" fill="var(--rd)" style="animation-delay:0ms" data-tip="<b>Mon</b><br>Abandonment: 5.92%"/><text class="vl" x="31.3" y="78.8" text-anchor="middle">5.9%</text><text x="31.3" y="188" text-anchor="middle">Mon</text><rect class="bar" x="65.7" y="84.1" width="32.4" height="85.9" rx="5" fill="var(--rd)" style="animation-delay:70ms" data-tip="<b>Tue</b><br>Abandonment: 5.96%"/><text class="vl" x="81.9" y="78.1" text-anchor="middle">6.0%</text><text x="81.9" y="188" text-anchor="middle">Tue</text><rect class="bar" x="116.2" y="78.9" width="32.4" height="91.1" rx="5" fill="var(--rd)" style="animation-delay:140ms" data-tip="<b>Wed</b><br>Abandonment: 6.33%"/><text class="vl" x="132.4" y="72.9" text-anchor="middle">6.3%</text><text x="132.4" y="188" text-anchor="middle">Wed</text><rect class="bar" x="166.8" y="79.2" width="32.4" height="90.8" rx="5" fill="var(--rd)" style="animation-delay:210ms" data-tip="<b>Thu</b><br>Abandonment: 6.31%"/><text class="vl" x="183.0" y="73.2" text-anchor="middle">6.3%</text><text x="183.0" y="188" text-anchor="middle">Thu</text><rect class="bar" x="217.4" y="80.6" width="32.4" height="89.4" rx="5" fill="var(--rd)" style="animation-delay:280ms" data-tip="<b>Fri</b><br>Abandonment: 6.21%"/><text class="vl" x="233.6" y="74.6" text-anchor="middle">6.2%</text><text x="233.6" y="188" text-anchor="middle">Fri</text><rect class="bar" x="268.0" y="70.6" width="32.4" height="99.4" rx="5" fill="var(--rd)" style="animation-delay:350ms" data-tip="<b>Sat</b><br>Abandonment: 6.91%"/><text class="vl" x="284.1" y="64.6" text-anchor="middle">6.9%</text><text x="284.1" y="188" text-anchor="middle">Sat</text><rect class="bar" x="318.5" y="61.6" width="32.4" height="108.4" rx="5" fill="var(--rd)" style="animation-delay:420ms" data-tip="<b>Sun</b><br>Abandonment: 7.53%"/><text class="vl" x="334.7" y="55.6" text-anchor="middle">7.5%</text><text x="334.7" y="188" text-anchor="middle">Sun</text></svg></div></div>
 <p class="cap">That fits the thin-staffing theory, where quiet days may have fewer agents, but it is only a theory. I have no staffing data, and I did not test whether these small gaps between days are real.</p></div></div></div></section>
-<section id="aht"><div class="scr"><div class="fb"><h2>Handle time by queue</h2>
+<section id="aht"><div class="scr"><div class="fb"><h2>Why tech support calls run longer</h2>
 <div class="chips" id="chips"></div>
 <div class="card"><div class="ro" id="ro"></div><div id="c4"></div>
 <div class="lg"><span><i style="background:var(--cy)"></i>Talk</span><span><i style="background:var(--am)"></i>Hold</span><span><i style="background:var(--gn)"></i>After-call work</span></div>
 <p class="cap">Tech support calls take the longest: 532.6 s on average, 72% longer than billing’s 308.9 s. Hold time is about 10 s everywhere, so hold isn’t what sets them apart.</p></div></div></div></section>
 
-<section id="sh"><div class="scr"><div class="fb"><h2>Share of calls versus share of handle time</h2>
+<section id="sh"><div class="scr"><div class="fb"><h2>A third of the calls, almost half the time</h2>
 <div class="pair"><div class="card"><div id="c5"></div>
 <div class="lg"><span><i style="background:var(--cy)"></i>Share of handled calls</span><span><i style="background:var(--rd)"></i>Share of total handle time</span></div>
 <p class="cap">Tech support handles 33.6% of calls but uses 43.9% of handle time. Billing is the reverse, with 44.2% of calls and 33.4% of the time.</p></div>
-<div class="card"><div class="chips"><span class="hl">Show</span><select id="wm"><option value="h">Handle hours</option><option value="c">Handled calls</option></select></div><div id="c10"></div><p class="cap">Estimated from each queue’s share of handled calls and its AHT.</p></div></div></div></div></section>
+<div class="card"><div class="chips"><span class="hl">Show</span><select id="wm" aria-label="Show workload as"><option value="h">Handle hours</option><option value="c">Handled calls</option></select></div><div id="c10"></div><p class="cap">Estimated from each queue’s share of handled calls and its AHT.</p></div></div></div></div></section>
 
 <section id="rd"><div class="scr"><div class="fb"><div class="tag">Read this carefully</div><h2>What is known, what is not</h2>
 <div class="pair"><div class="card f"><h3>Findings: the data shows it</h3><ul>
@@ -474,7 +515,7 @@ if(t-t0<2500)requestAnimationFrame(f);else if(n/((t-t0)/1000)<30||worst>n*.4)set
 <div class="cta"><a class="btn" href="https://github.com/Saleh-Hossam/contact-center-performance-analysis" target="_blank" rel="noopener">Open the notebooks on GitHub</a><a class="btn ghost" href="https://saleh-hossam.github.io" target="_blank" rel="noopener">More projects</a></div>
 <p class="cap">Built with Python, pandas and NumPy. Designed and analysed by Saleh Hossam.</p></div></div></section>
 </main>
-<main id="tv" hidden><section class="in" style="padding-top:90px"><div class="tag">Source tables</div><h2>Data tables</h2><p class="lead">These are the seven small tables behind the charts. Each one shows a sample, and the full table is one click away. Rates are fractions (0.70 means 70%), shown to 4 decimals. Exports keep the full precision.</p><div class="chips"><button class="chip" id="xa">Export all</button></div><div id="tb"></div></section></main>
+<main id="tv" aria-label="Data tables" hidden><section class="in" style="padding-top:90px"><div class="tag">Source tables</div><h2>Data tables</h2><p class="lead">These are the seven small tables behind the charts. Each one shows a sample, and the full table is one click away. Rates are fractions (0.70 means 70%), shown to 4 decimals. Exports keep the full precision.</p><div class="chips"><button type="button" class="chip" id="xa">Export all</button></div><div id="tb"></div></section></main>
 <footer>Simulated dataset. Not a real company, customer or agent. Designed and analysed by Saleh Hossam. <a href="https://github.com/Saleh-Hossam/contact-center-performance-analysis" target="_blank" rel="noopener">GitHub</a>. Built with pandas and plain HTML.</footer>
 
 <script>
@@ -487,9 +528,11 @@ sh:[["billing",0.4421562689279225,0.33443506139892015],["sales",0.22149936677495
 const HL={all:["68.89%","408.5 s"],billing:["68.5%","308.9 s"],sales:["70.0%","418.6 s"],"tech support":["68.6%","532.6 s"]};
 const $=s=>document.querySelector(s),pc=(v,d=1)=>(v*100).toFixed(d)+"%",h2=h=>String(h).padStart(2,"0")+":00";
 const NS="http://www.w3.org/2000/svg";let Q="all";
+/* chart scale: 1 on phones/tablets, grows with the window on desktop so charts fill the page; width is drawn in logical units */
+const SC=()=>innerWidth<=800?1:Math.max(1,Math.min(1.5,innerWidth/1100,innerHeight/700)),LW=id=>($(id).clientWidth||640)/SC();
 
 function cols(id,rows,max,color,tgt,hiIdx){
- const W=$("#"+id).clientWidth||640,H=250,L=44,B=28,T=14,n=rows.length,bw=(W-L-8)/n,ph=H-B-T;let s="";
+ const W=LW("#"+id),H=250,L=44,B=28,T=14,n=rows.length,bw=(W-L-8)/n,ph=H-B-T;let s="";
  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;s+=`<line class="gl" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+3}" text-anchor="end">${id==="c6"?(max*i/4*100).toFixed(0)+" pts":pc(max*i/4,0)}</text>`}
  rows.forEach(([h,v],i)=>{const hh=v/max*ph,x=L+i*bw+4,c=i===hiIdx?"var(--rd)":color;
   s+=`<rect class="bar" data-tip="<b>${h2(h)}</b><br>${LB[id]}: ${id==="c6"?(v*100).toFixed(2)+" pts":pc(v,2)}" x="${x}" y="${T+ph-hh}" width="${bw-8}" height="${hh}" rx="2" fill="${c}" style="color:${c};transition-delay:${i*45}ms"/><text x="${x+(bw-8)/2}" y="${H-10}" text-anchor="middle">${String(h).padStart(2,"0")}</text><text class="vl" display="${bw<34?"none":"inline"}" x="${x+(bw-8)/2}" y="${T+ph-hh-5}" text-anchor="middle" style="fill:var(--tx);transition-delay:${i*45+500}ms">${id==="c6"?(v*100).toFixed(1):(v*100).toFixed(1)+"%"}</text>`});
@@ -511,7 +554,7 @@ function donut(){
  <text x="100" y="98" text-anchor="middle" style="font-size:22px;fill:var(--tx)">${pc(m)}</text><text x="100" y="114" text-anchor="middle">MEET 80/20</text>`}
 
 function stack(){
- const W=$("#c4").clientWidth||640,L=88,sc=(W-L-62)/540;let s="";
+ const W=LW("#c4"),L=88,sc=(W-L-62)/540;let s="";
  D.aht.forEach(([q,t,h,w,a],i)=>{const y=14+i*62,dim=Q!=="all"&&Q!==q?"dim":"";let x=L;
   s+=`<g class="${dim}"><text x="${L-10}" y="${y+22}" text-anchor="end" style="fill:var(--tx);font-size:12px">${q}</text>`;
   [["Talk",t,"var(--cy)"],["Hold",h,"var(--am)"],["After-call work",w,"var(--gn)"]].forEach(([n,v,c])=>{
@@ -520,7 +563,7 @@ function stack(){
  $("#c4").innerHTML=`<svg viewBox="0 0 ${W} 196">${s}</svg>`}
 
 function share(){
- const W=$("#c5").clientWidth||640,L=88,sc=(W-L-46)/.5;let s="";
+ const W=LW("#c5"),L=88,sc=(W-L-46)/.5;let s="";
  D.sh.forEach(([q,c,t],i)=>{const y=12+i*66,dim=Q!=="all"&&Q!==q?"dim":"";
   s+=`<g class="${dim}"><text x="${L-10}" y="${y+26}" text-anchor="end" style="fill:var(--tx);font-size:12px">${q}</text>
   <rect class="hb" data-tip="<b>${q}</b><br>Share of handled calls: ${pc(c,2)}" x="${L}" y="${y}" width="${c*sc}" height="22" rx="2" fill="var(--cy)" style="color:var(--cy);transition-delay:${i*140}ms"/><text x="${L+c*sc+8}" y="${y+15}" style="fill:var(--tx)">${pc(c)}</text>
@@ -528,7 +571,7 @@ function share(){
  $("#c5").innerHTML=`<svg viewBox="0 0 ${W} 210">${s}</svg>`}
 
 function roRender(){const[a,b]=HL[Q];$("#ro").innerHTML=`<span>Queue<br><b>${Q}</b></span><span>Service level<br><b>${a}</b></span><span>AHT<br><b>${b}</b></span>`}
-function chips(){$("#chips").innerHTML=["all","billing","sales","tech support"].map(q=>`<button class="chip ${q===Q?"on":""}" data-q="${q}">${q}</button>`).join("")}
+function chips(){$("#chips").innerHTML=["all","billing","sales","tech support"].map(q=>`<button type="button" class="chip ${q===Q?"on":""}" data-q="${q}">${q}</button>`).join("")}
 function update(){chips();roRender();stack();share();qsl();work();document.querySelectorAll("#aht,#sh,#qs").forEach(e=>e.classList.add("in"))}
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){Q=b.dataset.q;update()}});
 
@@ -545,31 +588,31 @@ cols("c1",o(s,lo),1,"var(--cy)",.8,-1);cols("c6",o(s.map(([h,v])=>[h,.8-v]),hi),
 const S=[...s].sort(lo),A=[...a].sort(lo),k=(n,r,d)=>`<span>${n}<br><b>${pc(r[1],d)}</b> at ${h2(r[0])}</span>`;
 $("#ws").innerHTML=k("Best service level",S.at(-1))+k("Worst service level",S[0])+k("Lowest abandonment",A[0])+k("Highest abandonment",A.at(-1));scatter();
 document.querySelectorAll("[data-w]").forEach(e=>e.classList.toggle("on",e.dataset.w===HF.join()))}
-function scatter(){const W=$("#c9").clientWidth||640,X=v=>46+(v-.66)/.05*(W-66),Y=v=>220-(v-.05)/.06*200;let s="";
+function scatter(){const W=LW("#c9"),X=v=>46+(v-.66)/.05*(W-66),Y=v=>220-(v-.05)/.06*200;let s="";
 for(let i=0;i<=3;i++){const v=.05+i*.02;s+=`<line class="gl" x1="46" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="40" y="${Y(v)+3}" text-anchor="end">${pc(v,0)}</text>`}
 for(let i=0;i<=5;i++){const v=.66+i*.01;s+=`<text x="${X(v)}" y="238" text-anchor="middle">${pc(v,0)}</text>`}
 D.sl.forEach(([h,v],i)=>{const q=D.ab[i][1],on=h>=HF[0]&&h<=HF[1];s+=`<circle class="${on?"":"dim"}" cx="${X(v)}" cy="${Y(q)}" r="6" fill="var(${h>=18?"--rd":"--cy"})" data-tip="<b>${h2(h)}</b><br>Service level ${pc(v)}<br>Abandonment ${pc(q)}"/>`;if(h>=19||h===10)s+=`<text x="${X(v)-9}" y="${Y(q)+3}" text-anchor="end">${h2(h)}</text>`});
 $("#c9").innerHTML=`<svg viewBox="0 0 ${W} 256">${s}<text x="${W}" y="254" text-anchor="end">Service level →</text><text x="46" y="10">Abandonment ↑</text></svg>`}
-function work(){const m=$("#wm").value,W=$("#c10").clientWidth||640,d=D.sh.map(([q,c])=>{const n=c*363962;return[q,m==="c"?n:n*D.aht.find(a=>a[0]===q)[4]/3600]}).sort((a,b)=>b[1]-a[1]),M=d[0][1];
+function work(){const m=$("#wm").value,W=LW("#c10"),d=D.sh.map(([q,c])=>{const n=c*363962;return[q,m==="c"?n:n*D.aht.find(a=>a[0]===q)[4]/3600]}).sort((a,b)=>b[1]-a[1]),M=d[0][1];
 $("#c10").innerHTML=`<svg viewBox="0 0 ${W} 120">`+d.map(([q,v],i)=>{const w=v/M*(W-150),y=i*40+6,t=Math.round(v).toLocaleString("en-US")+(m==="c"?" calls":" h");return `<g class="${Q!=="all"&&Q!==q?"dim":""}"><text x="80" y="${y+18}" text-anchor="end">${q}</text><rect x="88" y="${y}" width="${w}" height="26" rx="3" fill="var(--cy)"/><text x="${96+w}" y="${y+18}">${t}</text></g>`}).join("")+`</svg>`}
 const opt=()=>Array.from({length:14},(_,i)=>`<option value="${i+8}">${h2(i+8)}</option>`).join("");
 $("#ha").innerHTML=opt();$("#hb").innerHTML=opt();$("#hb").value=21;
 $("#wm").onchange=work;
 $("#hw").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){const[x,y]=b.dataset.w.split(",");$("#ha").value=x;$("#hb").value=y;$("#hw").dispatchEvent(new Event("change"))}});
 $("#hw").addEventListener("change",()=>{let a=+$("#ha").value,b=+$("#hb").value;if(a>b)[a,b]=[b,a];HF=[a,b];$("#ha").value=a;$("#hb").value=b;charts()});
-function qsl(){const W=$("#c7").clientWidth||640,L=88,sc=W-L-46;let s="";
+function qsl(){const W=LW("#c7"),L=88,sc=W-L-46;let s="";
  T.service_level_by_queue.r.forEach(([q,v],i)=>{const y=14+i*44,dim=Q!=="all"&&Q!==q?"dim":"";
   s+=`<g class="${dim}"><text x="${L-10}" y="${y+16}" text-anchor="end" style="fill:var(--tx);font-size:12px">${q}</text><rect class="hb" data-tip="<b>${q}</b><br>Service level: ${pc(v)}" x="${L}" y="${y}" width="${v*sc}" height="24" rx="2" fill="var(--cy)" style="color:var(--cy)"/><text x="${L+v*sc+8}" y="${y+16}" style="fill:var(--tx)">${pc(v)}</text></g>`});
  const tx=L+.8*sc;s+=`<line x1="${tx}" x2="${tx}" y1="4" y2="138" stroke="var(--am)" stroke-dasharray="5 4"/><text x="${tx}" y="152" text-anchor="middle" style="fill:var(--am)">TARGET 80%</text>`;
  $("#c7").innerHTML=`<svg viewBox="0 0 ${W} 160">${s}</svg>`;
- const W2=$("#c8").clientWidth||640,o=388529,hd=363962,ab=24567,w=W2-20;
+ const W2=LW("#c8"),o=388529,hd=363962,ab=24567,w=W2-20;
  $("#c8").innerHTML=`<svg viewBox="0 0 ${W2} 90"><rect class="hb" data-tip="Handled: ${hd.toLocaleString("en-US")} (${pc(hd/o,2)})" x="10" y="20" width="${hd/o*w}" height="34" fill="var(--cy)" style="color:var(--cy)"/><rect class="hb" data-tip="Abandoned: ${ab.toLocaleString("en-US")} (${pc(ab/o,2)})" x="${10+hd/o*w}" y="20" width="${ab/o*w}" height="34" fill="var(--rd)" style="color:var(--rd)"/><text x="10" y="76">HANDLED ${hd.toLocaleString("en-US")} (${pc(hd/o)})</text><text x="${W2-10}" y="76" text-anchor="end" style="fill:var(--rd)">ABANDONED ${ab.toLocaleString("en-US")} (${pc(ab/o)})</text></svg>`}
 const csv=n=>[T[n].c.join(","),...T[n].r.map(r=>r.join(","))].join("\n");
 const dl=(f,t)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=f;a.click()};
 $("#tb").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(b)dl(b.dataset.x+".csv",csv(b.dataset.x))});
 $("#xa").onclick=()=>dl("flight_deck_tables.csv",Object.keys(T).map(n=>"### "+n+"\n"+csv(n)).join("\n\n"));
 document.querySelector(".vt").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;document.querySelectorAll(".vt .chip").forEach(x=>x.classList.toggle("on",x===b));$("#dv").hidden=b.dataset.v!=="d";$("#tv").hidden=b.dataset.v==="d";scrollTo(0,0)});
-const sh={};function draw(){$("#tb").innerHTML=Object.entries(T).map(([n,t])=>{const all=sh[n]||t.r.length<=5,rows=all?t.r:t.r.slice(0,5);return `<div class="card"><div class="ro"><div><b>${n}</b><div class="cap" style="margin:2px 0 0">${all?"All "+t.r.length+" rows":"Sample: first 5 of "+t.r.length+" rows"} / ${t.c.length} columns</div></div><div><button class="chip" data-x="${n}">Export full CSV</button> ${t.r.length>5?`<button class="chip" data-all="${n}">${all?"Show sample":"Show all rows"}</button>`:""}</div></div><div class="tw"><table><thead><tr>${t.c.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${typeof v==="number"?(Number.isInteger(v)?v:v.toFixed(4)):v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`}).join("")}
+const sh={};function draw(){$("#tb").innerHTML=Object.entries(T).map(([n,t])=>{const all=sh[n]||t.r.length<=5,rows=all?t.r:t.r.slice(0,5);return `<div class="card"><div class="ro"><div><b>${n}</b><div class="cap" style="margin:2px 0 0">${all?"All "+t.r.length+" rows":"Sample: first 5 of "+t.r.length+" rows"} / ${t.c.length} columns</div></div><div><button type="button" class="chip" data-x="${n}">Export full CSV</button> ${t.r.length>5?`<button type="button" class="chip" data-all="${n}">${all?"Show sample":"Show all rows"}</button>`:""}</div></div><div class="tw"><table><thead><tr>${t.c.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${typeof v==="number"?(Number.isInteger(v)?v:v.toFixed(4)):v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`}).join("")}
 $("#tb").addEventListener("click",e=>{const b=e.target.closest("[data-all]");if(b){sh[b.dataset.all]=!sh[b.dataset.all];draw()}});draw();
 console.log("Contact Center Performance Dashboard: designed by Saleh Hossam. Simulated data only.");
 const root=document.documentElement,th=t=>{root.dataset.theme=t;$("#th").textContent=t==="light"?"Dark mode":"Light mode"};
@@ -584,30 +627,32 @@ charts();update();boot();
 const tip=$("#tip");
 document.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]");
  if(!t){tip.style.opacity=0;return}
- tip.innerHTML=t.dataset.tip;tip.style.opacity=1;
+ if(tip._h!==t.dataset.tip){tip._h=t.dataset.tip;tip.innerHTML=tip._h}tip.style.opacity=1;
  tip.style.left=Math.min(e.clientX+14,innerWidth-270)+"px";tip.style.top=(e.clientY+14)+"px"});
 
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add("in")}),{threshold:.15});
 document.querySelectorAll("section").forEach(s=>io.observe(s));
-addEventListener("scroll",()=>{$("#prog").style.width=100*scrollY/(document.body.scrollHeight-innerHeight)+"%"});
+let pgq=0;const pgb=$("#prog");let psh=document.body.scrollHeight;try{new ResizeObserver(()=>{psh=document.body.scrollHeight}).observe(document.body)}catch(e){}addEventListener("load",()=>{psh=document.body.scrollHeight});const pgu=()=>{pgq=0;pgb.style.width=100*scrollY/Math.max(1,psh-innerHeight)+"%"};addEventListener("scroll",()=>{if(!pgq){pgq=1;requestAnimationFrame(pgu)}},{passive:true});
 
-(function(){const c=$("#bg"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let w,h,st,paused=false,t=0,last=0;
-function rs(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
-st=Array.from({length:Math.max(70,Math.min(160,w/9|0))},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()*1.6+.4}));draw()}
-let mx=.5,my=.5,sx=.5,sy=.5;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
-function draw(){const L=root.dataset.theme==="light";sx+=(mx-sx)*.04;sy+=(my-sy)*.04;
-x.globalCompositeOperation="source-over";x.clearRect(0,0,w,h);if(!L)x.globalCompositeOperation="lighter";
-const g=x.createRadialGradient(w*sx,h*sy,0,w*sx,h*sy,Math.max(w,h)*.4);g.addColorStop(0,L?"rgba(14,165,233,.14)":"rgba(77,225,255,.10)");g.addColorStop(1,"rgba(77,225,255,0)");x.fillStyle=g;x.fillRect(0,0,w,h);
-const N=w<700?9:14,step=w<700?16:20;
-[[.74,.13,0,L?"3,105,161":"77,225,255"],[.86,.10,2.1,L?"4,120,87":"94,255,176"],[.20,.07,4.2,L?"79,70,229":"96,130,255"]].forEach(([base,amp,ph,col],r)=>{
-const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},.3)`);gr.addColorStop(1,`rgba(${col},.08)`);const Y=(u,k)=>h*base+Math.sin(u*5+t*.55+ph+k*2.2+(window.__sy||0)*.0007)*h*amp*(.45+.55*Math.sin(u*2.3-t*.3+k*3+ph))+Math.sin(u*11-t*.9+k*5)*h*.012+(k-.5)*h*.09+(sy-.5)*40*(r+1)*Math.exp(-((u-sx)**2)*14);
-for(let i=0;i<N;i++){const k=i/(N-1),edge=Math.sin(k*Math.PI),a=(L?.34:.3)*(.25+edge*.75)*(r===2?.5:1);
-x.strokeStyle=gr;x.globalAlpha=a/.3;x.lineWidth=1;x.beginPath();for(let p=0;p<=w+step;p+=step)x.lineTo(p,Y(p/w,k));x.stroke()}
-x.globalAlpha=1;for(let n=0;n<4;n++){const u=(t*(.05+n*.012)+n*.27+r*.13)%1,k=(n*.31+.1)%1;
-for(let q=0;q<18;q++){const v=u-q*.004;x.fillStyle=`rgba(${col},${.8*(1-q/18)**2})`;x.beginPath();x.arc(v*w,Y(v,k),2.6*(1-q/22),0,7);x.fill()}}})}
-let fl=0;function f(n){if(!paused&&!still){t+=Math.min(n-last,50)/1000;if(0)draw()}last=n;requestAnimationFrame(f)}
-rs();addEventListener("resize",rs);
+(function(){const c=$("#bg"),x=c.getContext("2d"),R=document.documentElement;
+/* Static layer, drawn once (and again on resize / theme change): faint data-grid dots and soft signal lines.
+   All motion comes from the CSS layers in #live, which run on the GPU, so nothing is redrawn while you scroll. */
+let w=0,h=0,lw=0,lh=0,rt;
+function paint(){const L=R.dataset.theme==="light",d=Math.min(devicePixelRatio||1,w<700?1.25:1.5);
+c.width=Math.round(w*d);c.height=Math.round(h*d);x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+const base=L?"3,105,161":"77,225,255",gs=w<700?36:42;x.fillStyle=`rgba(${base},${L?.16:.2})`;x.beginPath();
+for(let yy=gs/2;yy<h;yy+=gs){const f=1-yy/h*.6;for(let xx=gs/2;xx<w;xx+=gs){if(((xx*7+yy*13)|0)%3)continue;const z=1.3*f+.4;x.rect(xx-z/2,yy-z/2,z,z)}}x.fill();
+const N=w<700?4:6,step=w<700?22:26,t=.7;
+[[.8,.09,0,L?"3,105,161":"77,225,255"],[.9,.07,2.1,L?"4,120,87":"93,255,176"]].forEach(([bs,amp,ph,col],r)=>{
+const gr=x.createLinearGradient(0,0,w,0);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.5,`rgba(${col},${L?.3:.28})`);gr.addColorStop(1,`rgba(${col},.05)`);
+const Y=(u,k)=>h*bs+Math.sin(u*5+t*.35+ph+k*2.2)*h*amp*(.45+.55*Math.sin(u*2.3-t*.2+k*3+ph))+Math.sin(u*11-t*.5+k*5)*h*.01+(k-.5)*h*.08;
+x.strokeStyle=gr;x.lineWidth=1;
+for(let i=0;i<N;i++){const k=i/(N-1),edge=Math.sin(k*Math.PI);x.globalAlpha=(.25+edge*.75)*(r?.6:1)*(L?.75:1);x.beginPath();for(let p=0;p<=w+step;p+=step)x.lineTo(p,Y(p/w,k));x.stroke()}});
+x.globalAlpha=1}
+function rs(){w=innerWidth;h=innerHeight;paint()}
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==lw||Math.abs(innerHeight-lh)>160){lw=innerWidth;lh=innerHeight;rs()}},150)});
+new MutationObserver(()=>paint()).observe(R,{attributes:true,attributeFilter:["data-theme"]});
+lw=innerWidth;lh=innerHeight;rs();
 })();
 
 (function(){function deco(el){el.querySelectorAll(".bar,.hb").forEach(r=>r.style.animationDelay=r.style.transitionDelay);
@@ -619,7 +664,7 @@ s.insertAdjacentHTML("beforeend",`<path class="area" d="${ar}"/><path class="tre
 ["c1","c3","c4","c5","c6","c7","c8"].forEach(id=>{const el=$("#"+id);if(!el)return;deco(el);new MutationObserver(()=>{if(!el.dataset.b){el.dataset.b=1;deco(el);setTimeout(()=>delete el.dataset.b)}}).observe(el,{childList:true})});
 const hd=$("header"),fit=()=>root.style.setProperty("--hh",hd.offsetHeight+"px");new ResizeObserver(fit).observe(hd);
 const o=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:0,rootMargin:"0px 0px -60px"});document.querySelectorAll("section").forEach(s=>o.observe(s));
-document.addEventListener("pointermove",e=>{const k=e.target.closest(".card");if(k){const b=k.getBoundingClientRect();k.style.setProperty("--x",e.clientX-b.left+"px");k.style.setProperty("--y",e.clientY-b.top+"px")}});
+let cpe=null,cpq=0;document.addEventListener("pointermove",e=>{cpe=e;if(cpq)return;cpq=1;requestAnimationFrame(()=>{cpq=0;const e=cpe,k=e.target.closest&&e.target.closest(".card");if(k){const b=k.getBoundingClientRect();k.style.setProperty("--x",e.clientX-b.left+"px");k.style.setProperty("--y",e.clientY-b.top+"px")}})},{passive:true});
 })();
 </script>
 <script>
@@ -676,8 +721,8 @@ svg.setAttribute("viewBox","0 0 260 260");svg.innerHTML=`<defs><linearGradient i
 <circle class="arc" id="dx" cx="130" cy="130" r="${R}" stroke="url(#dgx)" stroke-width="22" transform="rotate(${-90+pM*360} 130 130)" data-tip="<b>Misses 80/20</b><br>${(pX*100).toFixed(2)}% of queue-slots"/>
 <circle class="arc" id="ds" cx="130" cy="130" r="64" stroke="var(--am)" stroke-width="7" transform="rotate(${-90+pM*360} 130 130)" data-tip="<b>Misses below 50% service level</b><br>50.2% of the misses, about ${subPct}% of all slots"/>
 <g class="nt"><text class="big" id="dn" x="130" y="132" text-anchor="middle">0%</text><text class="sm" x="130" y="152" text-anchor="middle">MEET 80/20</text></g>`;
-S={svg,pM,pX,sub,len:(p,k)=>Math.max(0,p*C*k-gap)};upd()}
-function upd(){if(!S||!S.svg.isConnected)return;const r=S.svg.getBoundingClientRect();let p=red?1:Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.6)));p=p*p*(3-2*p);
+S={svg,pM,pX,sub,len:(p,k)=>Math.max(0,p*C*k-gap),lp:-1};upd()}
+function upd(){if(!S||!S.svg.isConnected)return;const r=S.svg.getBoundingClientRect();let p=red?1:Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.6)));p=p*p*(3-2*p);if(S.lp===p)return;S.lp=p;
 const q=(a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a))),s=S.svg,set=(id,l)=>{const e=s.querySelector("#"+id);if(e)e.style.strokeDasharray=Math.max(0,l)+" "+C};
 set("dm",S.len(q(0,.7),S.pM));set("dx",S.len(q(.4,.9),S.pX));set("ds",(S.pX*S.sub*2*Math.PI*64*q(.6,1))-10);
 const n=s.querySelector("#dn");if(n)n.textContent=(S.pM*100*q(0,.7)).toFixed(1)+"%";const t=s.querySelector("#dtk");if(t)t.setAttribute("transform","rotate("+p*140+" 130 130)")}
@@ -704,7 +749,7 @@ function collect(sec){const out=[];(function walk(p){[...p.children].forEach(el=
 /* typing + count-up, one run per block */
 function stop(el){const s=el._ty;if(!s)return;el._ty=null;cancelAnimationFrame(s.raf);
  s.items.forEach(it=>{it.n.nodeValue=it.full;it.box.replaceWith(it.n)});s.cs.forEach(c=>{c.b.textContent=c.o;c.b.style.minWidth="";c.b.style.display=""})}
-function start(el){stop(el);if(RM)return;
+function start(el){stop(el);if(RM||el._tyDone)return;el._tyDone=1;
  const cs=[...el.querySelectorAll(CNT)].filter(b=>b.childNodes.length===1&&b.firstChild.nodeType===3&&/\d/.test(b.textContent)).map(b=>({b,o:b.textContent}));
  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(TX)&&!cs.some(c=>c.b===n.parentElement)?1:2}),nodes=[];let n;
  while(n=w.nextNode())nodes.push(n);
@@ -728,11 +773,11 @@ function show(el,i){clearTimeout(el._t);el._t=setTimeout(()=>{
  if(el.classList.contains("show"))return;
  el.style.setProperty("--r",(i%2?.9:-.9)+"deg");
  const sec=el.closest("section");sec&&sec.classList.add("in");
- el.classList.remove("up");el.classList.add("show");start(el);
+ el.classList.remove("up");el.classList.add("show");el._shown=1;start(el);
  el.querySelectorAll("animate").forEach(a=>{try{a.beginElement()}catch(e){}});
  el.querySelectorAll('[id^="c"]').forEach(c=>{if(!/^c\d+$/.test(c.id))return;c.classList.remove("wipe");c.style.animationDelay="300ms";void c.offsetWidth;c.classList.add("wipe")})
 },i*110)}
-function hide(el,top){clearTimeout(el._t);stop(el);el.classList.remove("show");el.classList.toggle("up",top)}
+function hide(el,top){if(el._shown){stop(el);return}clearTimeout(el._t);stop(el);el.classList.remove("show");el.classList.toggle("up",top)}
 
 const io=new IntersectionObserver(es=>{
  if(window.__drive)return;
@@ -751,7 +796,7 @@ const root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion:r
 
 /* ---- tour content. sel = what gets the spotlight, marks = pulsing dots on specific bars ---- */
 const STEPS=[
- {sel:[".gauge"],t:"The headline number",x:"68.89% of calls were answered inside the service-level window. The amber tick on the ring is the 80% target, so the contact center is about 11 points short."},
+ {sel:[".gauge"],t:"The headline number",x:"68.89% of calls were answered within 20 seconds. The amber tick on the ring marks the 80% target, so the contact center is about 11 points short."},
  {sel:[".hero .kpis"],t:"Volume at a glance",x:"388,529 calls were offered and 363,962 handled. 24,567 callers (6.3%) hung up before reaching anyone. The 24.16 s average speed of answer is a lower bound, because waits are capped at 900 s."},
  {sel:["#dq .facts"],t:"Where the data comes from",x:"Two raw exports became 14,700 half-hour interval rows over 175 days and three queues. Cleaning kept 99.2% of the call rows, and every removal is explained further down."},
  {sel:["#sl h2","#hw","#ws"],t:"Filter the hourly view",x:"Choose an hour window or a preset, and sort worst-first. The hourly charts follow your choice. Over the full day, service level peaks at 70.8% (20:00) and dips to 66.8% (10:00).",pad:12},
@@ -761,7 +806,7 @@ const STEPS=[
   marks:[{sel:"#c6 rect.bar",at:"10:00",label:"13.2 pts short"},{sel:"#c6 rect.bar",at:"20:00",label:"9.2 pts short"}]},
  {sel:["#sm .card"],t:"Slots that miss 80/20",x:"Of 14,677 queue-slots, 42.7% miss the 80/20 target. Half of those misses fall below 50% service level, so they are not near misses."},
  {sel:["#qs .two"],t:"Queues and lost calls",x:"Sales leads at 70.0%, with billing (68.5%) and tech support (68.6%) right behind, so this is not one team's problem. On the right, 24,567 offered calls were abandoned."},
- {sel:[".card:has(#c3)"],t:"Abandonment by hour",x:"Callers are most patient at 11:00 and 14:00 (5.7%). It then creeps up and reaches 10.1% at 21:00, about 1.8 times the 11:00 rate.",
+ {sel:[".card:has(#c3)"],t:"Abandonment by hour",x:"Callers are most patient at 11:00 and 14:00, when 5.7% hang up. It then creeps up to 10.1% at 21:00, about 1.8 times the 11:00 rate.",
   marks:[{sel:"#c3 rect.bar",at:"11:00",label:"Calmest 5.7%"},{sel:"#c3 rect.bar",at:"21:00",label:"Peak 10.1%"}]},
  {sel:[".card:has(#c9)"],t:"Do hang-ups fall when service improves?",x:"Each dot is one hour. Evening hours (red) sit higher than daytime hours (blue), so evenings lose more callers even at 20:00, when service is at its best. The reason is not proven yet."},
  {sel:["#dw .card"],t:"Busy days, quiet days",x:"Monday brings 72,458 calls and Sunday 31,157, yet service level stays between 67.7% and 69.9%. Abandonment moves the other way: 7.5% on Sunday against 5.9% on Monday."},
@@ -775,8 +820,8 @@ const DWELL=s=>Math.min(15000,Math.max(7000,4500+s.x.split(/\s+/).length*210));
 /* ---- DOM ---- */
 const veil=document.createElement("div");veil.id="tr-veil";
 const spot=document.createElement("div");spot.id="tr-spot";
-const pop=document.createElement("div");pop.id="tr-pop";pop.setAttribute("role","dialog");pop.setAttribute("aria-live","polite");
-pop.innerHTML='<div id="tr-arr"><svg viewBox="0 0 24 24"><path d="M12 2 L22 15 H15 V22 H9 V15 H2 Z" fill="var(--cy)"/></svg></div><div class="th"><span class="st"></span><button class="x" aria-label="Close tour">×</button></div><h4></h4><p></p><div class="bar"><i></i></div><div class="ft"><button class="chip" data-a="prev">← Back</button><span class="sp"></span><button class="chip" data-a="play">⏸ Pause</button><button class="chip on" data-a="next">Next →</button></div>';
+const pop=document.createElement("div");pop.id="tr-pop";pop.setAttribute("role","dialog");pop.setAttribute("aria-label","Guided tour");pop.setAttribute("aria-live","polite");
+pop.innerHTML='<div id="tr-arr"><svg viewBox="0 0 24 24"><path d="M12 2 L22 15 H15 V22 H9 V15 H2 Z" fill="var(--cy)"/></svg></div><div class="th"><span class="st"></span><button type="button" class="x" aria-label="Close tour">×</button></div><h4></h4><p></p><div class="bar"><i></i></div><div class="ft"><button type="button" class="chip" data-a="prev">← Back</button><span class="sp"></span><button type="button" class="chip" data-a="play">⏸ Pause</button><button type="button" class="chip on" data-a="next">Next →</button></div>';
 document.body.append(veil,spot,pop);
 const $p=s=>pop.querySelector(s),bar=$p(".bar i"),arr=$p("#tr-arr"),bPlay=$p('[data-a=play]'),bNext=$p('[data-a=next]'),bPrev=$p('[data-a=prev]');
 let active=0,i=0,playing=true,settled=0,timer=0,raf=0,seq=0,marks=[];
@@ -895,5 +940,10 @@ document.querySelector(".vt").addEventListener("click",()=>setTimeout(fit,80));
 go();setTimeout(fit,600);window.__fit=fit;
 })();
 </script>
+<script>(function(){const ids=["c1","c3","c4","c5","c6","c7","c8","c9","c10"];function lab(el){const sv=el.querySelector("svg");if(!sv||sv.getAttribute("aria-label"))return;const c=el.closest(".card");if(!c)return;const t=(c.firstElementChild&&c.firstElementChild!==el?c.firstElementChild.textContent:"").trim(),p=c.querySelector("p"),d=p?p.textContent.trim():"";if(!t&&!d)return;sv.setAttribute("role","img");sv.setAttribute("aria-label",(t+(t&&d?". ":"")+d).slice(0,400))}
+ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;lab(el);new MutationObserver(()=>lab(el)).observe(el,{childList:true})})})();</script>
+<script>(function(){const g=document.getElementById("tourgo");if(!g)return;function f(){return[...document.querySelectorAll("button")].find(b=>b!==g&&/Auto tour/.test(b.textContent))}
+function init(){if(f())g.hidden=false}g.addEventListener("click",()=>{const b=f();b&&b.click()});setTimeout(init,300);setTimeout(init,1500)})();</script>
+<script>(function(){const R=document.documentElement;let on=0,t;addEventListener("scroll",()=>{if(!on){on=1;R.classList.add("scrolling")}clearTimeout(t);t=setTimeout(()=>{on=0;R.classList.remove("scrolling")},180)},{passive:true})})();</script>
 </body>
 </html>
